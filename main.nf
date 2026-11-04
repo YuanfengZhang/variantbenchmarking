@@ -14,10 +14,9 @@
     GENOME PARAMETER VALUES
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_variantbenchmarking_pipeline'
-
-params.fasta      = getGenomeAttribute('fasta')
-params.fai        = getGenomeAttribute('fai')
+// 配置和 CLI 参数优先于脚本默认值；先解析参考，再导入初始化工具树。
+params.fasta = getGenomeAttribute('fasta')
+params.fai   = getGenomeAttribute('fai')
 params.dictionary = getGenomeAttribute('dict')
 
 /*
@@ -99,6 +98,18 @@ workflow {
         params.monochrome_logs,
         NFCORE_VARIANTBENCHMARKING.out.multiqc_report
     )
+}
+
+//
+// Get attribute from genome config file e.g. fasta
+//
+def getGenomeAttribute(attribute) {
+    if (params.genomes && params.genome && params.genomes.containsKey(params.genome)) {
+        if (params.genomes[ params.genome ].containsKey(attribute)) {
+            return params.genomes[ params.genome ][ attribute ]
+        }
+    }
+    return null
 }
 
 /*

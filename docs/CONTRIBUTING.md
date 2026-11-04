@@ -63,18 +63,128 @@ To get started, open the repository in [Codespaces](https://github.com/nf-core/v
 
 ### Testing
 
-Once you have made your changes, run the pipeline with nf-test to test them locally.
-For additional information, use the `--verbose` flag to view the Nextflow console log output.
+Use the repository test runner for local parallel validation. It uses nf-test's native
+shards without changing workflow inputs, parameters, assertions, or snapshots. New
+pipeline tests are included automatically when they have the `pipeline` tag.
+
+Requirements: Linux, Python 3.11 or newer (standard library only), Git, nf-test,
+Nextflow, and the selected container runtime. The report adapter is tested against
+nf-test 0.9.4; unsupported report formats fail explicitly. Executables are resolved
+from `PATH`, or select nf-test with `--nf-test /path/to/nf-test`. The runner does not
+install tools or pin a personal environment. Set `NXF_VER` to select Nextflow; actual
+versions are recorded in the manifest.
 
 ```bash
-nf-test test --tag test --profile +docker --verbose
+# All pipeline-tagged tests, including real and stub cases
+python tests/run_nf_test.py --jobs 4 --profile docker
+
+# All repository tests discovered by nf-test.config
+python tests/run_nf_test.py --all --jobs 4 --profile docker
+
+# A file or directory; no implicit pipeline tag when paths are supplied
+python tests/run_nf_test.py tests/germline_small.nf.test --jobs 2
+
+# An explicit tag overrides the default pipeline selection
+python tests/run_nf_test.py --tag structural --jobs 2
+
+# Inspect and validate the complete shard plan without executing workflows
+python tests/run_nf_test.py --plan-only --jobs 4
+
+# The same execution and reporting contract, without cross-test concurrency
+python tests/run_nf_test.py --jobs 1
 ```
 
-If you have added new functionality, ensure you update the test assertions in the `.nf.test` files in the `tests/` directory.
-Update the snapshots with the following command:
+Paths are relative to the checkout, not the shell's current directory. `--all` is
+mutually exclusive with paths and tags. Repeated `--tag` options use nf-test's tag
+semantics. Existing exclusions in `nf-test.config` remain authoritative. The runner
+never assumes a fixed file list or test count. If fewer tests than workers are
+selected, the effective worker count is reduced.
+
+#### Resource and execution configuration
+
+By default, the runner reserves 25% of visible CPUs and available memory, then
+splits the remaining budget equally among active workers. CPU affinity and cgroup
+v2 limits are respected. Override the **total** budget when sharing a host:
 
 ```bash
-nf-test test --tag test --profile +docker --verbose --update-snapshots
+python tests/run_nf_test.py --all --jobs 4 --cpus 32 --memory-gb 120
+
+# Optional site-provided execution wrapper
+python tests/run_nf_test.py --jobs 4 --command-prefix 'execution-wrapper'
+```
+
+`--memory-gb` is in GiB. Every worker receives a local executor CPU/memory capacity
+through `NFT_PARALLEL_CPUS` and `NFT_PARALLEL_MEMORY`. These limit scheduling only;
+process CPU/memory requests, thread counts, resource limits, and time limits do not
+change. Without these variables, direct nf-test execution is unchanged. Worker
+capacity must accommodate the selected tests' largest task: the current test
+profile allows tasks up to 4 CPUs and 15 GB. Reduce `--jobs` or choose a suitable
+total budget on smaller machines. Actual task requests above worker capacity are
+reported as failures, never silently reduced. These are scheduling budgets, not
+kernel memory limits; leave headroom for JVMs, container overhead, and other users.
+
+The command prefix applies to nf-test and its descendants, including discovery and
+plugin setup. It is parsed as arguments, not evaluated by a shell. No command prefix is
+imposed on other environments. Existing environment settings such as `NXF_VER`
+and Java options are preserved; each worker gets its own Java temporary directory.
+
+#### Reports, failures, and interruption
+
+Each invocation creates a unique `.nf-test/parallel/<run-id>/` directory, or a new
+checkout-local directory supplied with `--output-dir`. Existing output is never
+overwritten. Work and temporary files stay under that run directory, not `/tmp`.
+
+- `manifest.json`: source SHA-256 fingerprints, revision, tool versions, selection,
+  test identities, shard assignments, commands, and resource budgets.
+- `discovery/` and `plan-N/`: serial dry-run CSV/TAP/logs proving shard coverage is
+  complete and disjoint; these are **not** successful workflow executions.
+- `shard-N/`: isolated work, temporary files, stdout, nf-test log, raw CSV and TAP.
+- `summary.json`: overall status, counts, diagnostics, timings, and original worker
+  exit codes. `test.tap` is the aggregate execution report, absent in plan-only mode.
+
+A worker failure does not stop other workers. Success requires every planned test
+exactly once, consistent CSV/log/TAP identities and counts, no failures or skipped/
+TODO tests, all worker exits zero, and unchanged source/snapshots. A missing,
+truncated, or malformed report cannot become a pass. Exit codes:
+
+| Code          | Meaning                                                                         |
+| ------------- | ------------------------------------------------------------------------------- |
+| `0`           | All tests passed, or a valid plan was produced with `--plan-only`               |
+| `1`           | Test, execution-report, or source-integrity failure                             |
+| `2`           | Invalid configuration, missing dependency, locked checkout, or failed discovery |
+| `130` / `143` | Interrupted by SIGINT / SIGTERM                                                 |
+
+The runner holds a checkout-local lock. Do not run overlapping bare `nf-test`
+commands against the same checkout: those commands do not participate in this
+lock and can overwrite nf-test's generated scripts. SIGINT/SIGTERM stops only
+runner-owned process groups, retains evidence, and records an interrupted result.
+There is no runner-imposed computation time limit and no automatic retry or
+snapshot refresh. Keep the run directory for diagnosis; remove only your own
+completed run directories once their evidence is no longer needed.
+
+Parallel and serial modes use identical tests and assertions. Independent tests
+run concurrently; each workflow's internal DAG is unchanged. A mismatch can still
+expose pre-existing nondeterministic output or tool/runtime failures and must be
+investigated rather than hidden by refreshing snapshots.
+
+#### Runner regression tests and snapshot maintenance
+
+The runner's offline CLI regression suite uses controlled fake executables and
+needs no Nextflow, Docker, network access, or third-party Python packages. CI runs
+it on every pull request:
+
+```bash
+python -m unittest discover -s tests/local -p test_parallel_nf_test_runner.py -v
+```
+
+Maintain assertions in the relevant `.nf.test` files when adding functionality.
+The parallel runner deliberately provides no snapshot-update flags. Review real
+output differences first, then update only the intended test with a separate,
+non-overlapping nf-test command, and rerun validation without updates:
+
+```bash
+nf-test test tests/germline_small.nf.test --profile=+docker --updateSnapshot
+python tests/run_nf_test.py tests/germline_small.nf.test --jobs 2
 ```
 
 When you create a pull request with changes, GitHub Actions will run automatic tests.
@@ -182,4 +292,14 @@ If you update images or graphics, follow the nf-core [style guidelines](https://
 
 ## Pipeline specific contribution guidelines
 
-<!-- TODO nf-core: Add any pipeline specific contribution guidelines here, such as coding styles, procedures, checklists etc. -->
+### HG002 local utilities and resource ownership
+
+Supported HG002 utilities live in [`scripts/hg002_benchmarking/`](../scripts/hg002_benchmarking/), not inside the resource tree. Portable YAML/CSV templates stay under [`resources/hg002_benchmarking/`](../resources/hg002_benchmarking/). The local-only `README.md` and `RESULTS.md` in that directory are Git-ignored and are not distributed. Keep external inputs in the ignored private parameter directory (`.local/hg002/` by default, or `HG002_PARAMS_DIR`), and do not write host-specific paths into public templates.
+
+Use the documented `small_region_*` mode names and `small_region/` input directory. Preserve the scientific distinction between real small-region data, nested stratification fixtures, and the synthetic `small_region_small_reordering_fixture`. SV refinement and ordinary bench remain separate modes. There are no old-name aliases. Audit scopes `small_region_stratified` and `reordering_fixture` are deliberately narrow, not aliases for all small-region modes.
+
+Never regenerate retained payloads or indexes just because preparation-source signatures changed. Move VCF/TBI pairs together; preserve scientific settings, original output contents, history/run-name values, raw logs, and immutable audit manifests. Record new path mappings in new private migration evidence. Deleted task caches are not reconstructable from published results and do not establish resumability.
+
+Local legacy build materials and GIAB stratification data are retained but excluded from distribution by Git ignore rules. Ignore alone does not untrack an existing file or erase Git history. A historical extraction manifest is not an installation check: validate the actual TSV and every referenced BED, fail on missing inputs, and do not auto-download or silently disable stratifications. New installations use a new destination and manifest path. Docker HAPPY/PREPY use the configured version-tagged GHCR image; do not restore an HG002-specific legacy container override.
+
+For current local tests use the repository's existing `tests/local/` entry points; upstream nf-test fixtures remain separate and may download full references. Historical acceptance totals in the worklog and [English test-maintenance guide](../test_modified.md) must not be relabeled as a new run.

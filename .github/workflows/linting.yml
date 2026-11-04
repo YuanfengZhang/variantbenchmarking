@@ -8,6 +8,20 @@ on:
     types: [published]
 
 jobs:
+  test-runner:
+    name: Parallel test runner / Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test parallel nf-test runner without external dependencies
+        run: python -m unittest discover -s tests/local -p test_parallel_nf_test_runner.py -v
+
   pre-commit:
     runs-on: ubuntu-latest
     steps:

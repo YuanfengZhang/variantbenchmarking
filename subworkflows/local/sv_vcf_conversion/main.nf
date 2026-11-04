@@ -5,7 +5,6 @@
 include { SVYNC                           } from '../../../modules/nf-core/svync'
 include { VARIANTEXTRACTOR                } from '../../../modules/nf-core/variantextractor'
 include { SVTK_STANDARDIZE                } from '../../../modules/nf-core/svtk/standardize'
-include { RTGTOOLS_SVDECOMPOSE            } from '../../../modules/nf-core/rtgtools/svdecompose'
 include { BCFTOOLS_SORT as BCFTOOLS_SORT1 } from '../../../modules/nf-core/bcftools/sort'
 include { BCFTOOLS_SORT as BCFTOOLS_SORT2 } from '../../../modules/nf-core/bcftools/sort'
 
@@ -57,13 +56,6 @@ workflow SV_VCF_CONVERSIONS {
         )
 
         vcf_ch = BCFTOOLS_SORT2.out.vcf.mix(svtk_input.unsupported)
-    }
-
-    if (params.sv_standardization.contains("svdecompose")) {
-        RTGTOOLS_SVDECOMPOSE(
-            vcf_ch.map { meta, vcf -> tuple(meta, vcf, []) }
-        )
-        vcf_ch = RTGTOOLS_SVDECOMPOSE.out.vcf
     }
 
     // RUN SVYNC tool to reformat SV callers

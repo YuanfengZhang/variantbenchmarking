@@ -1,7 +1,7 @@
 {
     "Params: --analysis 'germline' --variant_type 'structural' --method 'svanalyzer'": {
         "content": [
-            68,
+            72,
             {
                 "BCFTOOLS_DEDUP": {
                     "bcftools": 1.22
@@ -16,6 +16,9 @@
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_SORT": {
+                    "bcftools": 1.22
+                },
+                "BCFTOOLS_SORT_NORM": {
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_STATS": {
@@ -207,7 +210,7 @@
                 "multiqc_bcftools_stats.txt:md5,b2087064caa025024dd5cf9322b571a4",
                 "multiqc_citations.txt:md5,5cbab4ecbe14049d965fd97bd61d252b",
                 "multiqc_survivor.txt:md5,959dc53884368cf2f85d18be5c627b99",
-                "multiqc_variant_calling_summary_svbenchmark.txt:md5,8fdcd482b04882572cee4f68ad9baf99",
+                "multiqc_variant_calling_summary_svbenchmark.txt:md5,62d94bf864285ec23b23f99a3bbc4824",
                 "test1.delly.bcftools_stats.txt:md5,25dc1d44193b6ace3ff3b2f944b456d5",
                 "test1.delly_mqc.stats:md5,b0d58a47ed7f1231055be3a64d585268",
                 "test2.lumpy.bcftools_stats.txt:md5,1dccf00b256a989f062db67646fa8db2",
@@ -216,15 +219,15 @@
                 "test3.manta_mqc.stats:md5,c6d5b9f40c4aa8c7b30155464eb52e3c"
             ]
         ],
-        "timestamp": "2026-10-29T09:32:37.830152817",
+        "timestamp": "2026-11-03T17:15:42.255479513",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     },
     "-stub": {
         "content": [
-            68,
+            72,
             {
                 "BCFTOOLS_DEDUP": {
                     "bcftools": 1.22
@@ -239,6 +242,9 @@
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_SORT": {
+                    "bcftools": 1.22
+                },
+                "BCFTOOLS_SORT_NORM": {
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_STATS": {

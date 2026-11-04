@@ -28,7 +28,7 @@ process HAPPY_HAPPY {
     tuple val(meta), path('*.metrics.json.gz')                  , emit: metrics_json
     tuple val(meta), path('*.vcf.gz')                           , emit: vcf, optional:true
     tuple val(meta), path('*.tbi')                              , emit: tbi, optional:true
-    tuple val("${task.process}"), val('happy'), val('0.3.15'), topic: versions, emit: versions_happy
+    tuple val("${task.process}"), val('happy'), val(task.ext.happy_version ?: '0.3.15'), topic: versions, emit: versions_happy
 
     when:
     task.ext.when == null || task.ext.when
@@ -36,11 +36,36 @@ process HAPPY_HAPPY {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def rtg_memory = Math.max(1L, (task.memory.toMega() * 0.75) as long)
     def regions = regions_bed ? "-R ${regions_bed}" : ""
     def targets = targets_bed ? "-T ${targets_bed}" : ""
     def false_positives = false_positives_bed ? "--false-positives ${false_positives_bed}" : ""
-    def stratification = stratification_tsv && stratification_beds ? "--stratification ${stratification_tsv}" : ""
+    def stratification = stratification_tsv && stratification_beds ? '--stratification stratification.local.tsv' : ''
+    def prepare_stratification = stratification ? """
+    python - '${stratification_tsv}' ${stratification_beds} <<'PY_STRATIFICATION'
+import os
+import sys
+
+roots = [path if os.path.isdir(path) else os.path.dirname(path) for path in sys.argv[2:]]
+with open(sys.argv[1]) as source, open('stratification.local.tsv', 'w') as output:
+    for line in source:
+        label, separator, path = line.rstrip('\\r\\n').partition('\\t')
+        if not label and not separator:
+            continue
+        if not label or not path:
+            raise ValueError('Invalid stratification row: %r' % line)
+        candidates = [path]
+        if not os.path.isabs(path):
+            candidates.extend(os.path.join(root, path) for root in roots)
+        resolved = next((candidate for candidate in candidates if os.path.isfile(candidate)), None)
+        if resolved is None:
+            raise IOError('Stratification BED not found: %s' % path)
+        output.write('%s\\t%s\\n' % (label, os.path.abspath(resolved)))
+PY_STRATIFICATION
+    """ : ''
     """
+    ${prepare_stratification}
+    export RTG_MEM=${rtg_memory}M
     hap.py \\
         ${truth_vcf} \\
         ${query_vcf} \\

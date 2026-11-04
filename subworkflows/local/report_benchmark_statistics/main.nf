@@ -68,7 +68,8 @@ workflow REPORT_BENCHMARK_STATISTICS {
         summary
             .map { meta, summary_file ->
                 def updated_meta  = meta + [ csv: summary_file.toString() ]
-                def template_file = file("${projectDir}/assets/datavzrd/${meta.id}.datavzrd.template.yaml", checkIfExists: true)
+                def template_id = meta.id == 'truvari_refine' ? 'truvari' : meta.id
+                def template_file = file("${projectDir}/assets/datavzrd/${template_id}.datavzrd.template.yaml", checkIfExists: true)
                 [ updated_meta, template_file ]
             }
             .set { template_ch }

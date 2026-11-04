@@ -23,6 +23,18 @@ nextflow_pipeline {
             def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
             // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            // 仅规范化日志时间戳和输入目录，保留文件名、警告、参数及统计值。
+            def normalize_truvari_log = { String text ->
+                text.replaceAll(/(?m)^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d{3} /, '')
+                    .replaceAll(/(?m)^(\s*"(?:base|comp|includebed|reference)": ")[^"\r\n]*\//, '$1')
+            }
+            def truvari_logs = stable_content.findAll { file ->
+                file.path.contains('/benchmarks/truvari/') && (file.name == 'log.txt' || file.name.endsWith('.log.txt'))
+            }
+            assert truvari_logs.size() == 4
+            stable_content = stable_content.collect { file ->
+                truvari_logs.contains(file) ? "${file.name}:md5,${normalize_truvari_log(file.getText('UTF-8')).md5()}".toString() : file
+            }
             assert workflow.success
             assertAll(
                 { assert snapshot(

@@ -8,7 +8,7 @@
                             "benchmark_tool": "svbenchmark",
                             "vartype": "structural"
                         },
-                        "svbenchmark.summary.csv:md5,4814f1e7104482a32b89283eafd8892a"
+                        "svbenchmark.summary.csv:md5,26053f8440dde88afebadb1f672d6df6"
                     ]
                 ],
                 "1": [
@@ -30,7 +30,7 @@
                             "benchmark_tool": "svbenchmark",
                             "vartype": "structural"
                         },
-                        "svbenchmark.summary.csv:md5,4814f1e7104482a32b89283eafd8892a"
+                        "svbenchmark.summary.csv:md5,26053f8440dde88afebadb1f672d6df6"
                     ]
                 ],
                 "versions_python": [
@@ -42,10 +42,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-03-20T11:39:27.445372211",
+        "timestamp": "2026-11-03T15:46:01.209256892",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.6"
         }
     },
     "Standard report merge - stub": {

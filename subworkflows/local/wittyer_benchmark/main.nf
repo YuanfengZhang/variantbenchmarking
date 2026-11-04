@@ -34,12 +34,12 @@ workflow WITTYER_BENCHMARK {
         .map { meta, _vcf, _tbi, _truth_vcf, _truth_tbi, bed, _targets_bed ->
             [meta, bed]
         }
-        .set { bed }
+        .set { ch_bed }
 
     WITTYER(
         TABIX_BGZIP_QUERY.out.output
             .join(TABIX_BGZIP_TRUTH.out.output, failOnDuplicate:true, failOnMismatch:true)
-            .join(bed, failOnDuplicate:true, failOnMismatch:true)
+            .join(ch_bed, failOnDuplicate:true, failOnMismatch:true)
             .map{ meta, vcf, truth_vcf, bed_file -> [meta, vcf, truth_vcf, bed_file, []] }
     )
 

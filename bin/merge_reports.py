@@ -28,6 +28,7 @@ def get_svbenchmark_results(file_paths):
     merged_df = pd.DataFrame()
 
     DTP_pattern = re.compile(r'Number of detected true variants \(.*\): (\d+)')
+    PTP_pattern = re.compile(r'Number of predictions that are true \(.*\): (\d+)')
     FN_pattern = re.compile(r'Number of undetected true variants \(.*\): (\d+)')
     FP_pattern = re.compile(r'Number of false positives \(.*\): (\d+)')
     recall_pattern = re.compile(r'Recall\s*\(.*?\):\s*(\d+(?:\.\d+)?)%')
@@ -41,6 +42,7 @@ def get_svbenchmark_results(file_paths):
             text = f.read()
 
         DTP_match = DTP_pattern.search(text)
+        PTP_match = PTP_pattern.search(text)
         FN_match = FN_pattern.search(text)
         FP_match = FP_pattern.search(text)
         recall_match = recall_pattern.search(text)
@@ -53,7 +55,7 @@ def get_svbenchmark_results(file_paths):
             'Caller': caller,
             'TP_base': [int(DTP_match.group(1)) if DTP_match else 'NA'],
             'FP': [int(FP_match.group(1)) if FP_match else 'NA'],
-            'TP_comp': [int(DTP_match.group(1)) if DTP_match else 'NA'],
+            'TP_comp': [int(PTP_match.group(1)) if PTP_match else 'NA'],
             'FN': [int(FN_match.group(1)) if FN_match else 'NA'],
             'Recall': [float(recall_match.group(1))/100 if recall_match else 'NA'],
             'Precision': [float(precision_match.group(1))/100 if precision_match else 'NA'],
@@ -168,9 +170,9 @@ def get_rtgtools_results(file_paths):
 
             try:
                 df_redesigned = df[['Tool', 'File', 'Caller', 'Threshold','True-pos-baseline','True-pos-call',
-									'False-pos','False-neg','Precision','Sensitivity','F-measure']].copy()
+                                    'False-pos','False-neg','Precision','Sensitivity','F-measure']].copy()
                 df_redesigned.columns = ['Tool','File', 'Caller', 'Threshold','TP_base','TP_comp',
-									'FP','FN','Precision','Recall','F1']
+                                    'FP','FN','Precision','Recall','F1']
                 int_columns = ['TP_base', 'FN', 'TP_comp', 'FP']
                 float_columns = ['Recall','Precision','F1']
                 df_redesigned[int_columns] = df_redesigned[int_columns].fillna(0).astype(int)
@@ -205,16 +207,15 @@ def get_happy_results(file_paths):
         df['Tool'] = filename.split(".")[0]
         df['File'] = filename
         df['Caller'] = caller
+        if 'QUERY.TP' not in df.columns:
+            # hap.py 0.3.15 omits QUERY.TP from the compact summary.
+            df['QUERY.TP'] = df['QUERY.TOTAL'] - df['QUERY.FP'] - df['QUERY.UNK']
 
-        df_redesigned = df[['Tool', 'File', 'Caller', 'Type','Filter','TRUTH.TOTAL','TRUTH.TP',
-							'TRUTH.FN','QUERY.TOTAL','QUERY.FP','QUERY.UNK','FP.gt','FP.al',
-							'METRIC.Recall','METRIC.Precision','METRIC.Frac_NA','METRIC.F1_Score',
-							'TRUTH.TOTAL.TiTv_ratio','QUERY.TOTAL.TiTv_ratio','TRUTH.TOTAL.het_hom_ratio',
-							'QUERY.TOTAL.het_hom_ratio']].copy()
-        df_redesigned.columns = ['Tool', 'File', 'Caller', 'Type','Filter','TP_base','TP_comp',
-								'FN','TP_Total','FP','UNK','FP_gt','FP_al','Recall','Precision','Frac_NA','F1',
-								'TRUTH_TiTv_ratio','QUERY_TiTv_ratio','TRUTH_het_hom_ratio',
-								'QUERY_het_hom_ratio']
+        df_redesigned = df[['Tool', 'File', 'Caller', 'Type','Filter','TRUTH.TP','QUERY.TP','TRUTH.FN','QUERY.TOTAL','QUERY.FP','QUERY.UNK','FP.gt','FP.al','METRIC.Recall','METRIC.Precision','METRIC.Frac_NA','METRIC.F1_Score','TRUTH.TOTAL.TiTv_ratio','QUERY.TOTAL.TiTv_ratio','TRUTH.TOTAL.het_hom_ratio','QUERY.TOTAL.het_hom_ratio']]
+        df_redesigned = df_redesigned.copy()
+        df_redesigned.columns = ['Tool', 'File', 'Caller', 'Type','Filter','TP_base','TP_comp','FN','TP_Total','FP','UNK','FP_gt','FP_al','Recall','Precision','Frac_NA','F1','TRUTH_TiTv_ratio','QUERY_TiTv_ratio','TRUTH_het_hom_ratio','QUERY_het_hom_ratio']
+        df_redesigned['TRUTH_TOTAL'] = df['TRUTH.TOTAL']
+        df_redesigned['QUERY_TOTAL'] = df['QUERY.TOTAL']
 
         int_columns = ['TP_base','FN', 'TP_comp', 'FP', 'UNK', 'FP_gt', 'FP_al']
         float_columns = ['Recall','Precision','Frac_NA','F1','TRUTH_TiTv_ratio','QUERY_TiTv_ratio','TRUTH_het_hom_ratio','QUERY_het_hom_ratio']
@@ -290,17 +291,17 @@ def get_sompy_results(file_paths, vartype):
         df['F1'] = 2 * (df["precision"] * df["recall"]) / (df["precision"] + df["recall"])
         df['F1'] = df['F1'].fillna(0)
         df_redesigned = df[['Tool','File', 'Caller', 'F1', 'type','total.truth','tp','fn',
-							'total.query','fp','unk','recall','precision','recall_lower',
-							'recall_upper','recall2','precision_lower','precision_upper',
-							'na','ambiguous','fp.region.size','fp.rate']].copy()
+                            'total.query','fp','unk','recall','precision','recall_lower',
+                            'recall_upper','recall2','precision_lower','precision_upper',
+                            'na','ambiguous','fp.region.size','fp.rate']].copy()
         df_redesigned.columns = ['Tool', 'File', 'Caller', 'F1', 'Type','TP_base','TP_comp','FN',
-								'TP_Total','FP','UNK','Recall','Precision','recall_lower',
-								'recall_upper','recall2','precision_lower','precision_upper',
-								'na','ambiguous','fp.region.size','fp.rate']
+                                'TP_Total','FP','UNK','Recall','Precision','recall_lower',
+                                'recall_upper','recall2','precision_lower','precision_upper',
+                                'na','ambiguous','fp.region.size','fp.rate']
 
         int_columns = ['TP_base', 'FN', 'TP_comp', 'FP', 'UNK']
         float_columns = ['Recall','Precision','recall_lower','recall_upper','recall2',
-						'precision_lower','precision_upper','na','ambiguous','fp.region.size','F1']
+                        'precision_lower','precision_upper','na','ambiguous','fp.region.size','F1']
         df_redesigned[int_columns] = df_redesigned[int_columns].fillna(0).astype(int)
         df_redesigned[float_columns] = df_redesigned[float_columns].fillna(0).astype(float)
 
@@ -357,8 +358,9 @@ def get_aardvark_results(file_paths):
 def main(args=None):
     args = parse_args(args)
 
-    if args.bench == "truvari":
+    if args.bench in ("truvari", "truvari_refine"):
         summ_table = get_truvari_results(args.inputs)
+        summ_table["Tool"] = args.bench
 
     elif args.bench == "svbenchmark":
         summ_table = get_svbenchmark_results(args.inputs)

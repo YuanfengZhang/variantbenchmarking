@@ -1,7 +1,7 @@
 {
     "Params: --analysis 'germline' --variant_type 'small' --method 'concordance'": {
         "content": [
-            91,
+            97,
             {
                 "BCFTOOLS_DEDUP": {
                     "bcftools": 1.22
@@ -28,6 +28,12 @@
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_SORT": {
+                    "bcftools": 1.22
+                },
+                "BCFTOOLS_SORT_NORM": {
+                    "bcftools": 1.22
+                },
+                "BCFTOOLS_SORT_SPLIT": {
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_SPLIT_MULTI": {

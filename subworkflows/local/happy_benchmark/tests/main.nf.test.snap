@@ -28,9 +28,9 @@
                         "tag": "TP_base",
                         "id": "happy"
                     },
-                    "test.HG002.gatk.query.reheader.filter.vcf.gz",
+                    "test.HG002.gatk.truth.reheader.filter.vcf.gz",
                     "VcfFile [chromosomes=[chr21], sampleCount=1, variantCount=730, phased=false, phasedAutodetect=false]",
-                    "326d4cc1a862c617c9651943ba1693b1"
+                    "6c948c0eed198d88d81d051d06c2126d"
                 ],
                 [
                     {
@@ -38,9 +38,9 @@
                         "tag": "TP_comp",
                         "id": "happy"
                     },
-                    "test.HG002.gatk.truth.reheader.filter.vcf.gz",
+                    "test.HG002.gatk.query.reheader.filter.vcf.gz",
                     "VcfFile [chromosomes=[chr21], sampleCount=1, variantCount=730, phased=false, phasedAutodetect=false]",
-                    "6c948c0eed198d88d81d051d06c2126d"
+                    "326d4cc1a862c617c9651943ba1693b1"
                 ]
             ],
             [
@@ -74,10 +74,10 @@
                 
             }
         ],
-        "timestamp": "2026-10-09T16:45:14.749102769",
+        "timestamp": "2026-11-03T15:46:45.044348845",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     },
     "homo_sapiens - illumina - happy benchmark stub": {
@@ -137,8 +137,8 @@
                             "tag": "TP_base",
                             "id": "happy"
                         },
-                        "test.HG002.gatk.query.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                        "test.HG002.gatk.query.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.HG002.gatk.truth.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test.HG002.gatk.truth.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ],
                     [
                         {
@@ -146,8 +146,8 @@
                             "tag": "TP_comp",
                             "id": "happy"
                         },
-                        "test.HG002.gatk.truth.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                        "test.HG002.gatk.truth.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.HG002.gatk.query.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test.HG002.gatk.query.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "stratified_reports": [
@@ -204,8 +204,8 @@
                             "tag": "TP_base",
                             "id": "happy"
                         },
-                        "test.HG002.gatk.query.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                        "test.HG002.gatk.query.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.HG002.gatk.truth.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test.HG002.gatk.truth.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ],
                     [
                         {
@@ -213,16 +213,16 @@
                             "tag": "TP_comp",
                             "id": "happy"
                         },
-                        "test.HG002.gatk.truth.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                        "test.HG002.gatk.truth.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.HG002.gatk.query.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test.HG002.gatk.query.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-09T16:45:32.205782234",
+        "timestamp": "2026-11-03T15:47:09.248500764",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     }
 }

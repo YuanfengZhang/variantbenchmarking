@@ -120,9 +120,9 @@
                 },
                 "preprocess": {
                     "type": "string",
-                    "description": "The preprocessing steps to perform on the input files. Should be a comma-separated list of one or more of the following options: split_multiallelic, normalizate, deduplicate, filter_contigs",
-                    "errorMessage": "A wrong input has been detected. It should be a comma-separated list of on or more of these options: split_multiallelic, normalize, deduplicate, filter_contigs",
-                    "pattern": "^((normalize|split_multiallelic|deduplicate|filter_contigs)?,?)*(?<!,)$",
+                    "description": "The preprocessing steps to perform on the input files. Should be a comma-separated list of one or more of the following options: split_multiallelic, normalizate, deduplicate, filter_contigs, prepy",
+                    "errorMessage": "A wrong input has been detected. It should be a comma-separated list of on or more of these options: split_multiallelic, normalize, deduplicate, filter_contigs, prepy",
+                    "pattern": "^((normalize|split_multiallelic|deduplicate|filter_contigs|prepy)?,?)*(?<!,)$",
                     "fa_icon": "fas fa-folder-open"
                 },
                 "sv_standardization": {
@@ -204,6 +204,23 @@
                     "type": "string",
                     "description": "MultiQC report title. Printed as page header, used for filename if not otherwise specified.",
                     "fa_icon": "fas fa-file-signature"
+                },
+                "truvari_refine": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Run Truvari refine after bench and publish separate refined results."
+                },
+                "truvari_sizemin": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 0,
+                    "description": "Minimum baseline variant size counted by Truvari."
+                },
+                "truvari_sizefilt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 0,
+                    "description": "Minimum query variant size counted by Truvari."
                 }
             }
         },
@@ -227,7 +244,7 @@
                     "mimetype": "text/plain",
                     "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
                     "description": "Path to FASTA genome file.",
-                    "help_text": "This parameter is *mandatory* if `--genome` is not specified. If you don't have a BWA index available this will be generated for you automatically. Combine with `--save_reference` to save BWA index for future runs.",
+                    "help_text": "Local reference FASTA. Explicit --fasta takes precedence over a --genome preset. Use --igenomes_ignore or -profile local,docker to avoid iGenomes references.",
                     "fa_icon": "far fa-file-code"
                 },
                 "fai": {
@@ -237,7 +254,7 @@
                     "pattern": "^\\S+\\.fai$",
                     "mimetype": "text/plain",
                     "description": "Path to FAI genome file.",
-                    "help_text": "This parameter is *mandatory* if `--genome` is not specified. If you don't have a BWA index available this will be generated for you automatically. Combine with `--save_reference` to save BWA index for future runs.",
+                    "help_text": "Local FASTA index matching --fasta. Generate it locally with samtools faidx if missing. Explicit --fai takes precedence over a --genome preset.",
                     "fa_icon": "far fa-file-code"
                 },
                 "sdf": {

@@ -49,6 +49,13 @@ nextflow_workflow {
         }
         then {
             assert workflow.success
+            def tagged = workflow.out.tagged_variants.collectEntries { meta, vcf, index ->
+                def vcfFile = vcf instanceof Collection ? vcf[0] : vcf
+                [(meta.tag): path(vcfFile.toString()).fileName.toString()]
+            }
+            assert tagged.keySet() == ['FN', 'FP', 'TP_base', 'TP_comp'] as Set
+            assert tagged.TP_base.contains('.truth.')
+            assert tagged.TP_comp.contains('.query.')
             assertAll(
                 { assert snapshot(
                     workflow.out.tagged_variants.collect { meta, vcf, index ->
@@ -107,6 +114,13 @@ nextflow_workflow {
         }
         then {
             assert workflow.success
+            def tagged = workflow.out.tagged_variants.collectEntries { meta, vcf, index ->
+                def vcfFile = vcf instanceof Collection ? vcf[0] : vcf
+                [(meta.tag): path(vcfFile.toString()).fileName.toString()]
+            }
+            assert tagged.keySet() == ['FN', 'FP', 'TP_base', 'TP_comp'] as Set
+            assert tagged.TP_base.contains('.truth.')
+            assert tagged.TP_comp.contains('.query.')
             assertAll(
                 { assert snapshot(workflow.out).match() }
             )

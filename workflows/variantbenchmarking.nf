@@ -74,7 +74,7 @@ workflow VARIANTBENCHMARKING {
 
 
 
-    if (params.method ==~ /.*(?:truvari|svanalyzer|happy|sompy|rtgtools|wittyer).*/) {
+    if (params.method ==~ /.*(?:truvari|svanalyzer|happy|sompy|rtgtools|wittyer|bndeval).*/) {
         // Note: concordance analysis does not require truth files
         if (params.ensemble_truth){
             log.warn "[nf-core/variantbenchmarking] WARN: --truth_id will be treated as 'truth', meaning, ensembled truth file will be named as 'truth'"
@@ -93,6 +93,10 @@ workflow VARIANTBENCHMARKING {
 
     if (params.preprocess?.contains("filter_contigs") && !params.genome) {
         error "[nf-core/variantbenchmarking] ERROR:Please specify --genome when using filter_contigs for --preprocessing"
+    }
+
+    if ((params.stratification_bed && !params.stratification_tsv) || (!params.stratification_bed && params.stratification_tsv)) {
+        error "[nf-core/variantbenchmarking] ERROR: Please specify --stratification_bed and --stratification_tsv together"
     }
 
     // Optional files for Happy or Sompy
@@ -142,7 +146,8 @@ workflow VARIANTBENCHMARKING {
                                             : channel.empty()
     }else{
         chain           = channel.empty()
-        dictionary      = channel.empty()
+        dictionary      = params.dictionary ? channel.fromPath(params.dictionary, checkIfExists: true).map{ dict -> tuple([id: dict.getSimpleName()], dict) }.collect()
+                                            : channel.empty()
     }
 
     //prepare references and libraries

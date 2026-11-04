@@ -5,6 +5,8 @@
 include { VCF_VARIANT_DEDUPLICATION  } from '../../local/vcf_variant_deduplication'
 include { LIFTOVER_VCFS              } from '../../local/liftover_vcfs'
 include { BCFTOOLS_NORM              } from '../../../modules/nf-core/bcftools/norm'
+include { BCFTOOLS_SORT as BCFTOOLS_SORT_SPLIT } from '../../../modules/nf-core/bcftools/sort'
+include { BCFTOOLS_SORT as BCFTOOLS_SORT_NORM  } from '../../../modules/nf-core/bcftools/sort'
 include { RTGTOOLS_SVDECOMPOSE       } from '../../../modules/nf-core/rtgtools/svdecompose'
 include { BCFTOOLS_NORM as BCFTOOLS_SPLIT_MULTI        } from '../../../modules/nf-core/bcftools/norm'
 include { BCFTOOLS_REHEADER as BCFTOOLS_REHEADER_TRUTH } from '../../../modules/nf-core/bcftools/reheader'
@@ -57,7 +59,8 @@ workflow PREPARE_VCFS_TRUTH {
             vcf_ch,
             fasta
         )
-        BCFTOOLS_SPLIT_MULTI.out.vcf.join(BCFTOOLS_SPLIT_MULTI.out.tbi, by:0)
+        BCFTOOLS_SORT_SPLIT(BCFTOOLS_SPLIT_MULTI.out.vcf)
+        BCFTOOLS_SORT_SPLIT.out.vcf.join(BCFTOOLS_SORT_SPLIT.out.tbi, by:0)
                             .set{vcf_ch}
     }
 
@@ -77,7 +80,8 @@ workflow PREPARE_VCFS_TRUTH {
             vcf_ch,
             fasta
         )
-        BCFTOOLS_NORM.out.vcf.join(BCFTOOLS_NORM.out.tbi, by:0)
+        BCFTOOLS_SORT_NORM(BCFTOOLS_NORM.out.vcf)
+        BCFTOOLS_SORT_NORM.out.vcf.join(BCFTOOLS_SORT_NORM.out.tbi, by:0)
                             .set{vcf_ch}
     }
 

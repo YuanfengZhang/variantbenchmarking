@@ -1,0 +1,23 @@
+# Portable template: copy to a private parameter directory and configure local inputs.
+input: resources/hg002_benchmarking/small_all.csv
+outdir: output/HG002_GIABv5q_20261022/small_all
+analysis: germline
+variant_type: small
+method: happy,rtgtools
+truth_id: GIABv5q
+truth_vcf: resources/hg002_benchmarking/derived/truth.small.compatible.vcf.gz
+regions_bed: null
+fasta: null
+fai: null
+genome: GRCh38
+igenomes_ignore: true
+custom_config_base: null
+monochrome_logs: true
+preprocess: split_multiallelic,deduplicate,normalize,filter_contigs,prepy
+sv_standardization: ""
+truvari_refine: false
+truvari_sizemin: 50
+truvari_sizefilt: 50
+hook_url: null
+stratification_bed: resources/giab_stratifications/extract_v3.6/GRCh38@all
+stratification_tsv: resources/giab_stratifications/extract_v3.6/GRCh38@all/GRCh38-all-stratifications.tsv

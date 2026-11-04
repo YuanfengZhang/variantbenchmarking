@@ -21,10 +21,12 @@ process TRUVARI_BENCH {
     tuple val(meta), path("*.tp-base.vcf.gz.tbi"), emit: tp_base_tbi
     tuple val(meta), path("*.tp-comp.vcf.gz")    , emit: tp_comp_vcf
     tuple val(meta), path("*.tp-comp.vcf.gz.tbi"), emit: tp_comp_tbi
-    tuple val(meta), path("*.summary.json")      , emit: summary
-    tuple val(meta), path("*.log.txt")           , emit: log
+    tuple val(meta), path("*.summary.json")     , emit: summary
+    tuple val(meta), path("*.log.txt")          , emit: log
+    tuple val(meta), path("*.benchdir")         , emit: benchdir
+    tuple val(meta), path("*.refine.variant_summary.json"), emit: refine_summary, optional: true
+    tuple val(meta), path("*.refine.region_summary.json"), emit: refine_regions, optional: true
     tuple val("${task.process}"), val('truvari'), eval("truvari version | sed 's/Truvari v//'"), topic: versions, emit: versions_truvari
-
 
     when:
     task.ext.when == null || task.ext.when
@@ -33,32 +35,34 @@ process TRUVARI_BENCH {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def regions = bed ? "--includebed $bed" : ""
+    def refine_args = task.ext.args2 ?: '--use-original-vcfs'
+    def refine = params.truvari_refine ? """
+    truvari refine --threads ${task.cpus} ${refine_args} ${prefix}.benchdir
+    cp ${prefix}.benchdir/refine.variant_summary.json ${prefix}.refine.variant_summary.json
+    cp ${prefix}.benchdir/refine.region_summary.json ${prefix}.refine.region_summary.json
+    """ : ''
 
     """
     truvari bench \\
         --base ${truth_vcf} \\
         --comp ${vcf} \\
         --reference ${fasta} \\
-        --output ${prefix} \\
+        --output ${prefix}.benchdir \\
         ${regions} \\
         ${args}
 
-    mv ${prefix}/fn.vcf.gz          ./${prefix}.fn.vcf.gz
-    mv ${prefix}/fn.vcf.gz.tbi      ./${prefix}.fn.vcf.gz.tbi
-    mv ${prefix}/fp.vcf.gz          ./${prefix}.fp.vcf.gz
-    mv ${prefix}/fp.vcf.gz.tbi      ./${prefix}.fp.vcf.gz.tbi
-    mv ${prefix}/tp-base.vcf.gz     ./${prefix}.tp-base.vcf.gz
-    mv ${prefix}/tp-base.vcf.gz.tbi ./${prefix}.tp-base.vcf.gz.tbi
-    mv ${prefix}/tp-comp.vcf.gz     ./${prefix}.tp-comp.vcf.gz
-    mv ${prefix}/tp-comp.vcf.gz.tbi ./${prefix}.tp-comp.vcf.gz.tbi
-    mv ${prefix}/summary.json       ./${prefix}.summary.json
-    mv ${prefix}/log.txt            ./${prefix}.log.txt
+    ${refine}
 
+    for name in fn.vcf.gz fn.vcf.gz.tbi fp.vcf.gz fp.vcf.gz.tbi tp-base.vcf.gz tp-base.vcf.gz.tbi tp-comp.vcf.gz tp-comp.vcf.gz.tbi summary.json log.txt; do
+        cp ${prefix}.benchdir/\$name ${prefix}.\$name
+    done
     """
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def refine = params.truvari_refine ? "touch ${prefix}.refine.variant_summary.json ${prefix}.refine.region_summary.json" : ''
     """
+    mkdir ${prefix}.benchdir
     echo | gzip > ${prefix}.fn.vcf.gz
     touch ${prefix}.fn.vcf.gz.tbi
     echo | gzip > ${prefix}.fp.vcf.gz
@@ -69,5 +73,6 @@ process TRUVARI_BENCH {
     touch ${prefix}.tp-comp.vcf.gz.tbi
     touch ${prefix}.summary.json
     touch ${prefix}.log.txt
+    ${refine}
     """
 }

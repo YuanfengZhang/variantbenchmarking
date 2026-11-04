@@ -1,0 +1,23 @@
+# Portable template: copy to a private parameter directory and configure local inputs.
+input: resources/hg002_benchmarking/small_region/small_region_small.csv
+outdir: output/HG002_GIABv5q_20261022/small_region_small_nested
+analysis: germline
+variant_type: small
+method: happy,rtgtools
+truth_id: GIABv5q
+truth_vcf: resources/hg002_benchmarking/small_region/small_region_small.truth.vcf.gz
+regions_bed: resources/hg002_benchmarking/small_region/small_region_small.bed
+fasta: resources/hg002_benchmarking/small_region/reference.fa
+fai: resources/hg002_benchmarking/small_region/reference.fa.fai
+genome: null
+igenomes_ignore: true
+custom_config_base: null
+monochrome_logs: true
+preprocess: split_multiallelic,deduplicate,normalize,prepy
+sv_standardization: ""
+truvari_refine: false
+truvari_sizemin: 50
+truvari_sizefilt: 50
+hook_url: null
+stratification_bed: resources/hg002_benchmarking/small_region/stratification_fixture
+stratification_tsv: resources/hg002_benchmarking/small_region/stratification_fixture/fixture.tsv

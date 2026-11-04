@@ -172,18 +172,9 @@ workflow PIPELINE_COMPLETION {
 //
 def validateInputParameters() {
     genomeExistsError()
-}
-
-//
-// Get attribute from genome config file e.g. fasta
-//
-def getGenomeAttribute(attribute) {
-    if (params.genomes && params.genome && params.genomes.containsKey(params.genome)) {
-        if (params.genomes[ params.genome ].containsKey(attribute)) {
-            return params.genomes[ params.genome ][ attribute ]
-        }
+    if (!params.fasta || !params.fai) {
+        error '请提供本地 --fasta 和匹配的 --fai，或配置有效的 --genome 参考。流程不会自动下载替代参考。'
     }
-    return null
 }
 
 //

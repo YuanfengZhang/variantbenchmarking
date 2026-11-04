@@ -38,8 +38,8 @@
                             "tag": "TP_base",
                             "id": "happy"
                         },
-                        "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                        "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ],
                     [
                         {
@@ -47,8 +47,8 @@
                             "tag": "TP_comp",
                             "id": "happy"
                         },
-                        "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                        "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "2": [
@@ -126,8 +126,8 @@
                             "tag": "TP_base",
                             "id": "happy"
                         },
-                        "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                        "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ],
                     [
                         {
@@ -135,8 +135,8 @@
                             "tag": "TP_comp",
                             "id": "happy"
                         },
-                        "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                        "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "tagged_variants_csv": [
@@ -144,9 +144,9 @@
                 ]
             }
         ],
-        "timestamp": "2026-09-30T10:50:06.57575957",
+        "timestamp": "2026-11-03T15:50:54.442520788",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.4",
             "nextflow": "26.04.6"
         }
     },
@@ -293,9 +293,9 @@
                         "tag": "TP_base",
                         "id": "happy"
                     },
-                    "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz",
+                    "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz",
                     "VcfFile [chromosomes=[chr21], sampleCount=1, variantCount=730, phased=false, phasedAutodetect=false]",
-                    "eed5015d812d4e5440aa38fc850506ed"
+                    "d190cd8e3cceeacc7fd8ce843801dfb9"
                 ],
                 [
                     {
@@ -303,9 +303,9 @@
                         "tag": "TP_comp",
                         "id": "happy"
                     },
-                    "test_happy.HG002.haplotypecaller.truth.reheader.filter.vcf.gz",
+                    "test_happy.HG002.haplotypecaller.query.reheader.filter.vcf.gz",
                     "VcfFile [chromosomes=[chr21], sampleCount=1, variantCount=730, phased=false, phasedAutodetect=false]",
-                    "d190cd8e3cceeacc7fd8ce843801dfb9"
+                    "eed5015d812d4e5440aa38fc850506ed"
                 ]
             ],
             [
@@ -341,10 +341,10 @@
                 
             }
         ],
-        "timestamp": "2026-10-09T16:51:32.034759875",
+        "timestamp": "2026-11-03T15:47:50.308556019",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     },
     "germline small variants aardvark": {

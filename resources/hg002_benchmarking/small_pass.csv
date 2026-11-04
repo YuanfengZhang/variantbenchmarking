@@ -1,0 +1,2 @@
+id,test_vcf,caller,subsample
+HG002,resources/hg002_benchmarking/derived/deepvariant.pass.vcf.gz,deepvariant,HG002

@@ -2,6 +2,7 @@
 // HAPPY_BENCHMARK: SUBWORKFLOW FOR BENCHMARKING WITH HAPPY
 //
 
+include { HAPPY_PREPY } from '../../../modules/nf-core/happy/prepy/main'
 include { HAPPY_HAPPY      } from '../../../modules/nf-core/happy/happy/main'
 include { BCFTOOLS_REHEADER as BCFTOOLS_REHEADER_1    } from '../../../modules/nf-core/bcftools/reheader'
 include { BCFTOOLS_REHEADER as BCFTOOLS_REHEADER_2    } from '../../../modules/nf-core/bcftools/reheader'
@@ -36,6 +37,20 @@ workflow HAPPY_BENCHMARK {
             [ meta, truth_vcf, _regionsbed, _targets_bed ]
         }
         .set { truth_ch }
+
+    if (params.preprocess.contains("prepy")){
+        // high_conf moves regions_bed into falsepositive_bed upstream; retain prepy restriction.
+        def prepy_regions = params.regions_bed ? file(params.regions_bed, checkIfExists: true) : []
+        // apply prepy if required
+        HAPPY_PREPY(
+            input_ch.map{ meta, vcf, _tbi, _truth_vcf, _truth_tbi, _regionsbed, _targets_bed  ->
+                [ meta, vcf, _regionsbed ?: prepy_regions ]
+            },
+            fasta,
+            fai
+        )
+        test_ch = HAPPY_PREPY.out.preprocessed_vcf
+    }
 
     // apply happy method for benchmarking
     HAPPY_HAPPY(
@@ -100,8 +115,8 @@ workflow HAPPY_BENCHMARK {
 
     BCFTOOLS_FILTER_TRUTH_TP.out.vcf
         .join(BCFTOOLS_FILTER_TRUTH_TP.out.tbi)
-        .map { _meta, vcf, index -> tuple([vartype: params.variant_type] + [tag: "TP_comp"] + [id: "happy"], vcf, index) }
-        .set { vcf_tp_comp }
+        .map { _meta, vcf, index -> tuple([vartype: params.variant_type] + [tag: "TP_base"] + [id: "happy"], vcf, index) }
+        .set { vcf_tp_base }
 
     BCFTOOLS_FILTER_TRUTH_FN(
         BCFTOOLS_REHEADER_1.out.vcf.join(BCFTOOLS_REHEADER_1.out.index)
@@ -118,8 +133,8 @@ workflow HAPPY_BENCHMARK {
 
     BCFTOOLS_FILTER_QUERY_TP.out.vcf
         .join(BCFTOOLS_FILTER_QUERY_TP.out.tbi)
-        .map { _meta, vcf, index -> tuple([vartype: params.variant_type] + [tag: "TP_base"] + [id: "happy"], vcf, index) }
-        .set { vcf_tp_base }
+        .map { _meta, vcf, index -> tuple([vartype: params.variant_type] + [tag: "TP_comp"] + [id: "happy"], vcf, index) }
+        .set { vcf_tp_comp }
 
     BCFTOOLS_FILTER_QUERY_FP(
         BCFTOOLS_REHEADER_2.out.vcf.join(BCFTOOLS_REHEADER_2.out.index)

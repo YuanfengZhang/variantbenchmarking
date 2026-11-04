@@ -1,7 +1,7 @@
 {
     "Params: --analysis 'somatic' --variant_type 'structural' --method 'truvari,svbenchmark'": {
         "content": [
-            51,
+            54,
             {
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.22
@@ -10,6 +10,9 @@
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_REHEADER_TRUTH": {
+                    "bcftools": 1.22
+                },
+                "BCFTOOLS_SORT_NORM": {
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_STATS": {
@@ -201,10 +204,24 @@
                 "structural/test11",
                 "structural/test11/benchmarks",
                 "structural/test11/benchmarks/truvari",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/candidate.refine.bed",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/fn.vcf.gz",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/fn.vcf.gz.tbi",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/fp.vcf.gz",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/fp.vcf.gz.tbi",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/log.txt",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/params.json",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/summary.json",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/tp-base.vcf.gz",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/tp-base.vcf.gz.tbi",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/tp-comp.vcf.gz",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.benchdir/tp-comp.vcf.gz.tbi",
                 "structural/test11/benchmarks/truvari/test11.SEQC2.manta.fn.vcf.gz",
                 "structural/test11/benchmarks/truvari/test11.SEQC2.manta.fn.vcf.gz.tbi",
                 "structural/test11/benchmarks/truvari/test11.SEQC2.manta.fp.vcf.gz",
                 "structural/test11/benchmarks/truvari/test11.SEQC2.manta.fp.vcf.gz.tbi",
+                "structural/test11/benchmarks/truvari/test11.SEQC2.manta.log.txt",
                 "structural/test11/benchmarks/truvari/test11.SEQC2.manta.summary.json",
                 "structural/test11/benchmarks/truvari/test11.SEQC2.manta.tp-base.vcf.gz",
                 "structural/test11/benchmarks/truvari/test11.SEQC2.manta.tp-base.vcf.gz.tbi",
@@ -221,10 +238,24 @@
                 "structural/test12",
                 "structural/test12/benchmarks",
                 "structural/test12/benchmarks/truvari",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/candidate.refine.bed",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/fn.vcf.gz",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/fn.vcf.gz.tbi",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/fp.vcf.gz",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/fp.vcf.gz.tbi",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/log.txt",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/params.json",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/summary.json",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/tp-base.vcf.gz",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/tp-base.vcf.gz.tbi",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/tp-comp.vcf.gz",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.benchdir/tp-comp.vcf.gz.tbi",
                 "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.fn.vcf.gz",
                 "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.fn.vcf.gz.tbi",
                 "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.fp.vcf.gz",
                 "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.fp.vcf.gz.tbi",
+                "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.log.txt",
                 "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.summary.json",
                 "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.tp-base.vcf.gz",
                 "structural/test12/benchmarks/truvari/test12.SEQC2.tiddit.tp-base.vcf.gz.tbi",
@@ -250,17 +281,23 @@
                 "multiqc_bcftools_stats.txt:md5,6c9b58bcd8a3c0aad0c5528a98f13ffc",
                 "multiqc_citations.txt:md5,e7e57ff8b7ef2a5e4452481812e26169",
                 "multiqc_survivor.txt:md5,dac25d5e28bd8fa745bd11fb8ef456da",
-                "multiqc_variant_calling_summary_truvari.txt:md5,b40fdc152b64968b6959098e7d4efba7",
+                "multiqc_variant_calling_summary_truvari.txt:md5,59b1b109c0b58702334bca47c0284369",
+                "candidate.refine.bed:md5,cce9c399c837e28f634a6dce7f90a118",
+                "log.txt:md5,d0931e26404e96531cce5f86b3c9bd33",
+                "test11.SEQC2.manta.log.txt:md5,d0931e26404e96531cce5f86b3c9bd33",
                 "test11.manta.bcftools_stats.txt:md5,386510828cd197414028a68ad485eb85",
                 "test11.manta_mqc.stats:md5,a5844dbf1ea78ed263259e3a79b7bedd",
+                "candidate.refine.bed:md5,d707ae5f6a7dfb9b749ecdcdbf4ceabc",
+                "log.txt:md5,d777765c5cfa50340561bc600a859265",
+                "test12.SEQC2.tiddit.log.txt:md5,d777765c5cfa50340561bc600a859265",
                 "test12.tiddit.bcftools_stats.txt:md5,550b880bdc503948bc6b07fe1f076ff0",
                 "test12.tiddit_mqc.stats:md5,950514053b461a3868a12fd5ced0a3d8"
             ]
         ],
-        "timestamp": "2026-10-20T15:33:04.259399101",
+        "timestamp": "2026-11-03T18:00:48.163344321",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     }
 }

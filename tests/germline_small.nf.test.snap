@@ -1,7 +1,7 @@
 {
     "Params: --analysis 'germline' --variant_type 'small' --method 'happy,rtgtools,aardvark'": {
         "content": [
-            158,
+            161,
             {
                 "AARDVARK_COMPARE": {
                     "aardvark": "0.10.5"
@@ -51,6 +51,9 @@
                 "BCFTOOLS_SORT": {
                     "bcftools": 1.22
                 },
+                "BCFTOOLS_SORT_NORM": {
+                    "bcftools": 1.22
+                },
                 "BCFTOOLS_STATS": {
                     "bcftools": 1.22
                 },
@@ -70,7 +73,7 @@
                     "datavzrd": "2.63.3"
                 },
                 "HAPPY_HAPPY": {
-                    "happy": "0.3.15"
+                    "happy": "v0.3.16-alpha"
                 },
                 "HAPPY_REPORT": {
                     "ga4gh-happy-report": "0.1.2"
@@ -409,45 +412,45 @@
                 "bcftools_stats_vqc_Count_SNP.txt:md5,6ed08a8f7755a70543c10588094a4246",
                 "bcftools_stats_vqc_Count_Transitions.txt:md5,c4260f26051857aac63ea6bb6b49778a",
                 "bcftools_stats_vqc_Count_Transversions.txt:md5,71a17db7c3b8b1bacc00a443de474d7b",
-                "happy_indel_plot.txt:md5,d9ac9a9c85cdc08587797cc4b68a6550",
-                "happy_snp_plot.txt:md5,68450ad5a8ab75cbe36815a82659221c",
+                "happy_indel_plot.txt:md5,78b5f9e101c0ca4beb2415e122498a7c",
+                "happy_snp_plot.txt:md5,63c652755defdd4649967ef87ba78c8a",
                 "multiqc_bcftools_stats.txt:md5,ac44849d9ef5facdd89b9bca31434b84",
                 "multiqc_citations.txt:md5,5cbab4ecbe14049d965fd97bd61d252b",
                 "multiqc_variant_calling_summary_aardvark.txt:md5,10acb2f8acc2458dea3bd7a11adbdc07",
                 "multiqc_variant_calling_summary_rtgtools.txt:md5,ee3a241e3a6f134d5488a848a8cfed93",
                 "test6.HG002.strelka.summary.tsv:md5,84d963cd778a434b515474c302029e92",
-                "test6.HG002.strelka.extended.csv:md5,35dce208c5c416af724490f800954cda",
-                "test6.HG002.strelka.roc.Locations.INDEL.PASS.csv.gz:md5,40b639b70520c2871d083252e43d0b10",
-                "test6.HG002.strelka.roc.Locations.INDEL.csv.gz:md5,6a5422a8abc6a377fd037b0c6031ff3c",
-                "test6.HG002.strelka.roc.Locations.SNP.PASS.csv.gz:md5,7ef55d4b17abe272cb6f6d33b278287d",
-                "test6.HG002.strelka.roc.Locations.SNP.csv.gz:md5,e483e67bb4d0cd095dc7e2430695301e",
-                "test6.HG002.strelka.roc.all.csv.gz:md5,ec0241a181642f76ff2645a86b11daf2",
-                "test6.HG002.strelka.summary.csv:md5,ec49b4c96634630f176550380190e866",
+                "test6.HG002.strelka.extended.csv:md5,e34c89a68cd7c47d16430a4fa7ddb010",
+                "test6.HG002.strelka.roc.Locations.INDEL.PASS.csv.gz:md5,b384c61515c2802bf539ce3860b653d0",
+                "test6.HG002.strelka.roc.Locations.INDEL.csv.gz:md5,4b629eb28aae812892a6c6ba4db99ba9",
+                "test6.HG002.strelka.roc.Locations.SNP.PASS.csv.gz:md5,0bd29fe7c7c11535c8db767a326ada83",
+                "test6.HG002.strelka.roc.Locations.SNP.csv.gz:md5,ebeb1507115854dc1fb996b605da6831",
+                "test6.HG002.strelka.roc.all.csv.gz:md5,5d79ecd74be0647c54d3a45a65270055",
+                "test6.HG002.strelka.summary.csv:md5,ab0fbb85f3fbf94c94bc495c05d18b88",
                 "test6.HG002.strelka.phasing.txt:md5,2cb3c919b1aacee7193543a21f538f8d",
                 "test6.HG002.strelka.summary.txt:md5,0ec44b030ffb77a2883894e2976bfa42",
                 "test6.strelka.bcftools_stats.txt:md5,685aef61c8d51e8f85d6be5c39c2254f",
                 "test7.HG002.bcftools.summary.tsv:md5,0ff1484034f3a324ef299052909259d7",
-                "test7.HG002.bcftools.extended.csv:md5,ba8e442eca2a2955c8694717738bd6ce",
-                "test7.HG002.bcftools.roc.Locations.INDEL.PASS.csv.gz:md5,e07c73700f3cb2cf054050d57fe3a93c",
-                "test7.HG002.bcftools.roc.Locations.INDEL.csv.gz:md5,65324393dcdb03ade4c6a3fa326cda59",
-                "test7.HG002.bcftools.roc.Locations.SNP.PASS.csv.gz:md5,a30ea870ecf287daeb497289a69ff1ea",
-                "test7.HG002.bcftools.roc.Locations.SNP.csv.gz:md5,46315c96622652189791010547fc0e70",
-                "test7.HG002.bcftools.roc.all.csv.gz:md5,7c47bf69e3e8eec6f8c1f791dde224d7",
-                "test7.HG002.bcftools.summary.csv:md5,f125fb58dd29a04d2c905e2822d6ed5b",
+                "test7.HG002.bcftools.extended.csv:md5,0417b094af9b42a96fd4f2cb9b6e1435",
+                "test7.HG002.bcftools.roc.Locations.INDEL.PASS.csv.gz:md5,664197a9edcbbf453e1be11bc30fb7f2",
+                "test7.HG002.bcftools.roc.Locations.INDEL.csv.gz:md5,dbd03fdf8f6aebbf41470a9b937029ed",
+                "test7.HG002.bcftools.roc.Locations.SNP.PASS.csv.gz:md5,2adb4a33cd163d40975f9d1a36e07673",
+                "test7.HG002.bcftools.roc.Locations.SNP.csv.gz:md5,db0f90c92e7f185b4b36da28f902bf86",
+                "test7.HG002.bcftools.roc.all.csv.gz:md5,45b032b4445bc28b3d10b06aba5d9168",
+                "test7.HG002.bcftools.summary.csv:md5,5fc445ae6e49ba838740289107177b98",
                 "test7.HG002.bcftools.phasing.txt:md5,38920536b8c3e241e873c07ba61762e6",
                 "test7.HG002.bcftools.summary.txt:md5,24907ee063ded5bbc39cd0d2ab102684",
                 "test7.bcftools.bcftools_stats.txt:md5,091e8d84f26be19081f711db61e7d877"
             ]
         ],
-        "timestamp": "2026-10-20T15:26:18.594152862",
+        "timestamp": "2026-11-03T17:30:17.645126616",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     },
     "-stub": {
         "content": [
-            158,
+            161,
             {
                 "AARDVARK_COMPARE": {
                     "aardvark": "0.10.5"
@@ -497,6 +500,9 @@
                 "BCFTOOLS_SORT": {
                     "bcftools": 1.22
                 },
+                "BCFTOOLS_SORT_NORM": {
+                    "bcftools": 1.22
+                },
                 "BCFTOOLS_STATS": {
                     "bcftools": 1.22
                 },
@@ -516,7 +522,7 @@
                     "datavzrd": "2.63.3"
                 },
                 "HAPPY_HAPPY": {
-                    "happy": "0.3.15"
+                    "happy": "v0.3.16-alpha"
                 },
                 "HAPPY_REPORT": {
                     "ga4gh-happy-report": "0.1.2"
@@ -796,10 +802,10 @@
                 "test7.bcftools.bcftools_stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
             ]
         ],
-        "timestamp": "2026-10-12T11:46:07.021617039",
+        "timestamp": "2026-11-03T17:37:16.756616063",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     }
 }

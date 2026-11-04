@@ -16,6 +16,9 @@ include { HTSLIB_BGZIPTABIX as TABIX_BGZIPTABIX_GT     } from '../../../modules/
 include { BCFTOOLS_ANNOTATE as BCFTOOLS_RENAME_CHRS    } from '../../../modules/nf-core/bcftools/annotate'
 
 
+include { BCFTOOLS_SORT as BCFTOOLS_SORT_SPLIT } from '../../../modules/nf-core/bcftools/sort'
+include { BCFTOOLS_SORT as BCFTOOLS_SORT_NORM } from '../../../modules/nf-core/bcftools/sort'
+
 workflow PREPARE_VCFS_TEST {
     take:
     test_ch     // channel: [val(meta), vcf]
@@ -34,14 +37,14 @@ workflow PREPARE_VCFS_TEST {
             liftover: meta.liftover
             other: true
         }
-        .set { vcf }
+        .set { ch_liftover }
 
     vcf_ch = channel.empty()
 
     if (params.liftover.contains("test")) {
         // apply liftover test vcfs
         LIFTOVER_VCFS(
-            vcf.liftover,
+            ch_liftover.liftover,
             channel.empty(),
             channel.empty(),
             fasta,
@@ -51,7 +54,7 @@ workflow PREPARE_VCFS_TEST {
         )
         vcf_ch = vcf_ch.mix(LIFTOVER_VCFS.out.vcf_ch)
     }
-    vcf_ch = vcf_ch.mix(vcf.other)
+    vcf_ch = vcf_ch.mix(ch_liftover.other)
 
     // if prefix of chromosomes needs to be fixed
     vcf_ch.branch { input ->
@@ -101,8 +104,9 @@ workflow PREPARE_VCFS_TEST {
             fasta,
         )
 
-        BCFTOOLS_SPLIT_MULTI.out.vcf
-            .join(BCFTOOLS_SPLIT_MULTI.out.tbi, by: 0)
+        BCFTOOLS_SORT_SPLIT(BCFTOOLS_SPLIT_MULTI.out.vcf)
+        BCFTOOLS_SORT_SPLIT.out.vcf
+            .join(BCFTOOLS_SORT_SPLIT.out.tbi, by: 0)
             .set { vcf_ch }
     }
 
@@ -143,8 +147,9 @@ workflow PREPARE_VCFS_TEST {
             vcf_ch,
             fasta,
         )
-        BCFTOOLS_NORM.out.vcf
-            .join(BCFTOOLS_NORM.out.tbi, by: 0)
+        BCFTOOLS_SORT_NORM(BCFTOOLS_NORM.out.vcf)
+        BCFTOOLS_SORT_NORM.out.vcf
+            .join(BCFTOOLS_SORT_NORM.out.tbi, by: 0)
             .set { vcf_ch }
     }
 

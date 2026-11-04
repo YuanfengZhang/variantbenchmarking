@@ -8,7 +8,6 @@ keywords:
   - standardization
 components:
   - svtk/standardize
-  - rtgtools/svdecompose
   - bcftools/sort
   - tabix/bgziptabix
   - tabix/tabix

@@ -25,10 +25,30 @@ You must also pair your chosen variant type with the correct analysis type which
 You must provide a reference genome for the pipeline to correctly align and benchmark your variants. The pipeline supports automated fetching through iGenomes or manual input of your own reference files.
 
 - `--genome`: Use this to specify an iGenomes reference like GRCh37 or GRCh38 to automatically fetch the required fasta and index files.
-- `--fasta`: Provide the path to your own reference genome fasta file if you are not using iGenomes.
+- `--fasta`: Provide the path to your own reference genome fasta file. Explicit `--fasta`, `--fai`, and `--dictionary` values take precedence over genome presets.
 - `--fai`: Provide the index file for your reference fasta.
 - `--dictionary`: Provide the sequence dictionary file which is especially important if you are using the liftover subworkflow.
 - `--sdf`: Provide the formatted SDF directory required specifically when running rtgtools. The pipeline will generate it automatically if it is missing.
+
+### 显式本地参考与离线运行
+
+无需指定 `--genome`，即可使用本地 FASTA 及匹配的 FAI。流程不会自动下载替代参考。
+
+```bash
+# 索引应预先准备；共享参考只读时，在可写副本上生成。
+samtools faidx /path/to/reference.fa
+
+NXF_OFFLINE=true nextflow run main.nf -profile local,docker \
+    --fasta /path/to/reference.fa --fai /path/to/reference.fa.fai \
+    --input samplesheet.csv --outdir results \
+    --analysis germline --variant_type small --method happy,rtgtools \
+    --truth_id GIABv5q --truth_vcf /path/to/truth.vcf.gz \
+    --regions_bed /path/to/benchmark.bed
+```
+
+`local` profile 禁用 iGenomes、清空默认 S3 参考路径和在线机构配置；参数及输入校验仍启用。完全离线运行前，须缓存兼容版本的 Nextflow、流程声明的插件和全部容器镜像，并提供本地输入及分层资源。`NXF_OFFLINE=true` 不负责提前下载这些依赖；Docker 默认联网设置也不会因此自动关闭，需要时另设 `docker.runOptions = '--network none'`。
+
+显式提供的 `--dictionary` 会传递到子流程；仅需要 dictionary 或小变异 RTG SDF 且未提供时，流程在工作目录内生成。`bndeval` 单独运行不需要 SDF。`filter_contigs` 仍要求 `--genome` 用于命名规则；可同时指定 `--genome GRCh38` 和本地参考，本地路径优先，不会因此启用 iGenomes。
 
 ## Truth Data
 
@@ -603,3 +623,16 @@ We recommend adding the following line to your environment to limit this (typica
 ```bash
 NXF_OPTS='-Xms1g -Xmx4g'
 ```
+
+### hap.py Docker 镜像
+
+`-profile docker` 为 `HAPPY_PREPY` 和 `HAPPY_HAPPY` 使用
+`ghcr.io/yuanfengzhang/hap.py:v0.3.16-alpha`，版本记录为 `v0.3.16-alpha`。
+其他容器运行方式和 Conda 默认配置不变。缺少镜像时允许 Docker 正常拉取。
+
+站点配置若另外指定 hap.py 镜像，可在其后添加 `-c conf/modern_happy.config`
+重新选择此发布镜像。该配置不覆盖全局 Docker 网络或其他工具镜像。
+
+测试使用独立 `-work-dir` 和 `--outdir`，保留实际 `.command.run`、trace 和
+runinfo，以确认预处理和评分任务真实执行目标镜像。已有 `run_benchmark.sh`
+提供 `-work-dir`，不要重复追加。科学验收结果以工作记录为准。

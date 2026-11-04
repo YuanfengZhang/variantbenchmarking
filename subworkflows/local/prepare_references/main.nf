@@ -21,7 +21,7 @@ workflow PREPARE_REFERENCES {
         dictionary = PICARD_CREATESEQUENCEDICTIONARY.out.reference_dict
     }
 
-    if (!params.sdf && params.method.contains("rtgtools")){
+    if (!params.sdf && params.method.contains("rtgtools") && params.variant_type in ['small', 'snv', 'indel']){
 
         // Use rtgtools format to generate sdf file if necessary
         RTGTOOLS_FORMAT(

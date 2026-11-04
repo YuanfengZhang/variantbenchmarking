@@ -1,7 +1,7 @@
 {
     "-stub": {
         "content": [
-            95,
+            99,
             {
                 "ADD_GT_STRELKA": {
                     "gawk": "5.3.0"
@@ -28,6 +28,9 @@
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_SORT": {
+                    "bcftools": 1.22
+                },
+                "BCFTOOLS_SORT_NORM": {
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_STATS": {
@@ -273,15 +276,15 @@
                 "test9.mutect2.bcftools_stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
             ]
         ],
-        "timestamp": "2026-10-12T11:49:51.929825825",
+        "timestamp": "2026-11-03T17:51:59.152615784",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     },
     "Params: --analysis 'somatic' --variant_type 'snv' --method 'sompy,rtgtools'": {
         "content": [
-            95,
+            99,
             {
                 "ADD_GT_STRELKA": {
                     "gawk": "5.3.0"
@@ -308,6 +311,9 @@
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_SORT": {
+                    "bcftools": 1.22
+                },
+                "BCFTOOLS_SORT_NORM": {
                     "bcftools": 1.22
                 },
                 "BCFTOOLS_STATS": {
@@ -655,10 +661,10 @@
                 "test9.mutect2.bcftools_stats.txt:md5,ef646305a895de80f9f33748768a2a7e"
             ]
         ],
-        "timestamp": "2026-10-20T15:29:55.343839668",
+        "timestamp": "2026-11-03T17:45:13.449635926",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.6"
         }
     }
 }

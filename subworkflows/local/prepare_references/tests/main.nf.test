@@ -16,6 +16,7 @@ nextflow_workflow {
 
         when {
             params {
+                variant_type = "small"
                 method     = "concordance,rtgtools"
                 dictionary = false
                 sdf        = false
@@ -52,6 +53,7 @@ nextflow_workflow {
         options "-stub"
         when {
             params {
+                variant_type = "small"
                 method     = "concordance,rtgtools"
                 dictionary = false
                 sdf        = false
@@ -73,6 +75,33 @@ nextflow_workflow {
             assertAll(
                 { assert snapshot(workflow.out).match() }
             )
+        }
+    }
+
+    test("structural variants do not require an RTG SDF") {
+        when {
+            params {
+                variant_type = "structural"
+                method = "rtgtools"
+                dictionary = false
+                sdf = false
+                liftover = false
+            }
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[1] = Channel.empty()
+                input[2] = Channel.empty()
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.sdf.size() == 0
+            assert workflow.trace.tasks().size() == 0
         }
     }
 }

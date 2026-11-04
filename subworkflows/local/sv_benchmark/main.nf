@@ -34,6 +34,9 @@ workflow SV_BENCHMARK {
                             .map { _meta, report -> tuple([vartype: params.variant_type] + [benchmark_tool: "truvari"], report) }
                             .groupTuple()
                             .map { meta, files -> tuple(meta, files.flatten()) })
+        summary_reports = summary_reports.mix(TRUVARI_BENCH.out.refine_summary
+                            .map { _meta, file -> tuple([vartype: params.variant_type, benchmark_tool: "truvari_refine"], file) }
+                            .groupTuple())
         tagged_variants = tagged_variants.mix(TRUVARI_BENCH.out.fn_vcf,
                                             TRUVARI_BENCH.out.fp_vcf,
                                             TRUVARI_BENCH.out.tp_base_vcf,
@@ -70,7 +73,7 @@ workflow SV_BENCHMARK {
 
     }
 
-    if (params.method.contains("rtgtools")){
+    if (params.method.contains("rtgtools") || params.method.contains("bndeval")){
 
         // running bndeval might require svdecompose
         RTGTOOLS_BNDEVAL(
