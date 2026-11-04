@@ -1,12 +1,12 @@
 # nf-core/variantbenchmarking: Usage
 
-## :warning: Please read this documentation on the nf-core website: [https://nf-co.re/variantbenchmarking/usage](https://nf-co.re/variantbenchmarking/usage)
+This guide describes running **this local checkout** with your own reference and variant files. Run the commands from the repository root so that `nextflow run .` uses the code and configurations in this checkout. Running `nextflow run nf-core/variantbenchmarking` instead selects the upstream repository, not your local changes.
 
-> _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
+Parameter definitions are maintained in [nextflow_schema.json](../nextflow_schema.json). The [nf-core website](https://nf-co.re/variantbenchmarking/usage) provides additional upstream documentation; upstream releases may differ from this checkout.
 
 ## Introduction
 
-Given test vcfs in samplesheet.csv, this pipelines compares them to truth vcf provided with params.truth_vcf.
+The pipeline compares test VCFs listed in a samplesheet (`--input`) against a truth VCF (`--truth_vcf`). For a benchmark against your own local files, provide the reference FASTA and its matching FAI, a samplesheet, the truth VCF and its identifier, and the appropriate benchmark BED. Truth files are supplied as run-level parameters, not as samplesheet columns.
 
 ## Variant Types and Analysis
 
@@ -22,33 +22,48 @@ You must also pair your chosen variant type with the correct analysis type which
 
 ## Reference Genomes
 
-You must provide a reference genome for the pipeline to correctly align and benchmark your variants. The pipeline supports automated fetching through iGenomes or manual input of your own reference files.
+### Local FASTA and FAI (recommended)
 
-- `--genome`: Use this to specify an iGenomes reference like GRCh37 or GRCh38 to automatically fetch the required fasta and index files.
-- `--fasta`: Provide the path to your own reference genome fasta file. Explicit `--fasta`, `--fai`, and `--dictionary` values take precedence over genome presets.
-- `--fai`: Provide the index file for your reference fasta.
-- `--dictionary`: Provide the sequence dictionary file which is especially important if you are using the liftover subworkflow.
-- `--sdf`: Provide the formatted SDF directory required specifically when running rtgtools. The pipeline will generate it automatically if it is missing.
+Use `-profile local,docker` with your existing local reference files. The `local` profile is defined in [conf/local.config](../conf/local.config); it disables the iGenomes configuration and clears the default iGenomes base path and online institutional configuration URL. It does not supply input data or disable parameter and samplesheet validation. Pair it with `docker` to select the container runtime.
 
-### 显式本地参考与离线运行
+- `--fasta`: Path to your local reference FASTA, for example `./references/reference.fa`.
+- `--fai`: Path to the matching FASTA index, for example `./references/reference.fa.fai`. The supported parameter is **`--fai`**, not `--fasta_fai`. Both FASTA and FAI must exist before the run; the pipeline does not generate a missing FAI or download a replacement reference.
+- `--igenomes_ignore`: Do not load iGenomes reference presets. The `local` profile already sets this to `true`.
+- `genome: null`: Leave the genome preset unset in a YAML params file, or omit `--genome` for a plain local-file run. Use YAML `null`, not the string `'null'` or `--genome null`. The `local` profile does not itself clear a genome value set by another params file or profile.
+- `--dictionary`: Optional matching `.dict` file. If it is required for liftover or concordance and not supplied, the pipeline generates it from the FASTA in its work directory.
+- `--sdf`: Optional preformatted RTG reference directory with a `.sdf` suffix, built from the same FASTA. For `rtgtools` small-variant benchmarking, the pipeline generates it when absent. A standalone `bndeval` run does not require an SDF.
 
-无需指定 `--genome`，即可使用本地 FASTA 及匹配的 FAI。流程不会自动下载替代参考。
+Explicit `--fasta`, `--fai` and `--dictionary` values take precedence over genome presets. An invalid or missing local file is an error, not a request to fetch a different reference. See [Running the pipeline](#running-the-pipeline) for complete command-line and YAML examples.
+
+If the FAI is missing, generate it before starting Nextflow, for example:
 
 ```bash
-# 索引应预先准备；共享参考只读时，在可写副本上生成。
-samtools faidx /path/to/reference.fa
-
-NXF_OFFLINE=true nextflow run main.nf -profile local,docker \
-    --fasta /path/to/reference.fa --fai /path/to/reference.fa.fai \
-    --input samplesheet.csv --outdir results \
-    --analysis germline --variant_type small --method happy,rtgtools \
-    --truth_id GIABv5q --truth_vcf /path/to/truth.vcf.gz \
-    --regions_bed /path/to/benchmark.bed
+samtools faidx ./references/reference.fa
 ```
 
-`local` profile 禁用 iGenomes、清空默认 S3 参考路径和在线机构配置；参数及输入校验仍启用。完全离线运行前，须缓存兼容版本的 Nextflow、流程声明的插件和全部容器镜像，并提供本地输入及分层资源。`NXF_OFFLINE=true` 不负责提前下载这些依赖；Docker 默认联网设置也不会因此自动关闭，需要时另设 `docker.runOptions = '--network none'`。
+Generate the index beside a writable FASTA copy if the shared reference directory is read-only. Do not reuse an FAI from a different FASTA, even when both references have the same assembly name.
 
-显式提供的 `--dictionary` 会传递到子流程；仅需要 dictionary 或小变异 RTG SDF 且未提供时，流程在工作目录内生成。`bndeval` 单独运行不需要 SDF。`filter_contigs` 仍要求 `--genome` 用于命名规则；可同时指定 `--genome GRCh38` 和本地参考，本地路径优先，不会因此启用 iGenomes。
+The FASTA, truth and test VCFs, benchmark/target BEDs, and any stratifications must use the **same assembly and compatible contig names and lengths**. In particular, `chr1` and `1` are not interchangeable. Choosing a genome label does not convert coordinates or repair a reference mismatch. Use the explicit liftover options only when a conversion is actually intended.
+
+The optional `--preprocess filter_contigs` step still requires a genome label for its naming rules. For example, a matching `--genome GRCh38` can be combined with explicit local FASTA/FAI paths and `-profile local,docker`; this does not re-enable iGenomes. The generic local-file example below leaves `genome` unset and does not enable `filter_contigs`.
+
+### Local reference reuse is not automatically offline
+
+With the local profile and local paths, the existing FASTA and FAI are reused without downloading a reference genome. This does **not** guarantee a fully offline first run:
+
+- Nextflow itself and the plugins declared by the pipeline must be installed or cached.
+- Missing container images may be pulled by Docker or the selected container engine.
+- Some reporting tools may fetch assets while generating reports, and interactive HTML reports may load CDN assets when opened. Local references alone do not make report generation or viewing offline.
+- Required derived resources, such as an RTG SDF or a sequence dictionary, may still be generated locally in the work directory. VCF preparation can also create compressed files and indexes.
+- All other supplied resources, including truth/query VCFs, BEDs and stratifications, must be local if network access is unavailable. The bundled test profiles reference external data and are not needed for your own samplesheet.
+
+Only use `NXF_OFFLINE=true` after caching the required Nextflow version, plugins and images and providing all inputs locally. This variable does not prefetch dependencies or disable container networking. If network isolation is required, configure it separately for the container runtime, for example `docker.runOptions = '--network none'` in a custom Nextflow config. Tools that need uncached report assets can fail under that network policy; check their offline requirements separately.
+
+### Optional genome presets (upstream compatibility)
+
+The pipeline retains support for configured genome presets, including iGenomes names such as `GRCh37` or `GRCh38`. These are **optional**, not the default way to run this checkout. When iGenomes is enabled, `--genome` resolves reference paths from the configured preset; remote paths may then be downloaded or staged by Nextflow. You can also define a preset pointing to existing local files.
+
+The `local` profile deliberately disables iGenomes. A preset-only run therefore needs a configuration that enables the intended presets instead of `local`; it must not retain `igenomes_ignore: true` from a local-file params file. Select the assembly that actually matches your data rather than copying a `GRCh37` example unchanged.
 
 ## Truth Data
 
@@ -57,7 +72,7 @@ To perform variant benchmarking you must provide a highly validated truth set to
 You can specify your truth data using the following parameters:
 
 - `--truth_vcf`: The path to the gold standard truth VCF file. This file contains the validated variants that your test sets will be evaluated against.
-- `--truth_id`: The sample name exactly as it appears inside the truth VCF header. This is a critical parameter because tools like RTG Tools and VCF subtraction steps require the exact sample ID to correctly parse the genotypes.
+- `--truth_id`: Identifier assigned to the truth set during preprocessing and used in downstream benchmarking. The pipeline reheaders the truth sample to this identifier; it is not a selector for a sample in a multi-sample truth VCF. Supply a single-sample truth VCF, selecting the intended sample beforehand if necessary.
 - `--regions_bed`: A BED file defining the regions of interest for all the tools. For SV and CNV benchmarking (truvari, svanalyzer, wittyer, rtgtools bndeval/cnveval), there is no option to choose whether it will be parsed as a restriction or a high confidence region evaluation file. For small variant benchmarking, though, (happy, sompy, rtgtools vcfeval), its role instead depends on `--high_conf` parameter: when true, it is passed as high confidence regions (`-f` for happy/sompy, `--evaluation-regions` for rtgtools vcfeval); when false, it is passed as a restriction region instead (`-R` for happy/sompy, `--bed-regions` for rtgtools vcfeval).
 - `--targets_bed`: Use only for small variant analysis to specify the BED file containing your assay target regions . Uses `-T` for happy/sompy and `--bed-regions` for rtgtools vcfeval. It has no effect on structural or copy-number variant benchmarking.
 
@@ -108,16 +123,17 @@ The samplesheet can have as many columns as you desire, however, there is a stri
 
 ```csv title="samplesheet.csv"
 id,test_vcf,caller
-test1,test1.vcf.gz,delly
-test2,test2.vcf,gatk
-test3,test3.vcf.gz,cnvkit
+sample1,./calls/sample1.vcf.gz,unknown
+sample2,./calls/sample2.vcf.gz,unknown
 ```
 
-| Column     | Description                                                                                                                                     |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`       | Custom id name per test vcf. This entry will be identical.                                                                                      |
-| `test_vcf` | The VCF file to use as benchmarking test input. The same file can be used in more than one row. File can be either vcf or vcf.gz.               |
-| `caller`   | Variant caller method used to generate test VCF file. There can be more than one test vcf for the same caller. For unknown caller use 'unknown' |
+Keep `id`, `test_vcf` and `caller` as the first three columns for VCF benchmarking. Use paths relative to the directory where you launch Nextflow (the repository root in these examples), not relative to the location of the CSV. Supply `--truth_vcf`, `--truth_id` and `--regions_bed` separately in the command or params file. Optional fields such as `subsample` are described below; the supported fields are defined in [assets/schema_input.json](../assets/schema_input.json).
+
+| Column     | Description                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `id`       | Unique, space-free identifier for each samplesheet row; used to label the test sample and its outputs.                 |
+| `test_vcf` | Existing query VCF or BCF (`.vcf`, `.vcf.gz`, `.bcf` or `.bcf.gz`). The same file can be used in more than one row.    |
+| `caller`   | Caller used to generate the test VCF. Multiple rows may use the same caller; use `unknown` if the caller is not known. |
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
 
@@ -160,7 +176,7 @@ test3,test3.vcf.gz,cnvkit,true
 
 ## Standardization and normalization parameters
 
-Consistent formatting and alignment of variants in test and truth VCF files for accurate comparison is controlled by _sv_standardization_ and _preprocesses_.
+Consistent formatting and alignment of variants in test and truth VCF files for accurate comparison is controlled by `--sv_standardization` and `--preprocess`.
 
 - `sv_standardization`: The standardization methods to perform on the input files. Should be a comma-separated list of one or more of the following options: `variantextractor,svync,svdecompose,svtk`.
   - `variantextractor`: makes use of [variant-extractor](https://github.com/EUCANCan/variant-extractor). Homogenizes the structural variants in a common format.
@@ -168,7 +184,7 @@ Consistent formatting and alignment of variants in test and truth VCF files for 
   - `svdecompose`: makes use of [rtgtools svdecompose](https://cn.animalgenome.org/bioinfo/resources/manuals/RTGOperationsManual.pdf). Decomposes SVs into BND. Combine it only if you plan to run rtgtools bndeval!
   - `svtk`: use [svtk standardize - from GATK](https://github.com/broadinstitute/gatk-sv/tree/main/src/svtk) to standardize structural variants. The standardization process may change by tool and may produce BND calls. Should be aplied very carefully. Applicable only to delly, manta, lumpy, dragen, scrable, smoove, melt and wham.
 
-- `preprocesses`: The preprocessing steps to perform on the input files. Should be a comma-separated list of one or more of the following options: `split_multiallelic,normalize,deduplicate,prepy,filter_contigs`
+- `preprocess`: The preprocessing steps to perform on the input files. Should be a comma-separated list of one or more of the following options: `split_multiallelic,normalize,deduplicate,prepy,filter_contigs`
   - `split_multiallelic`: Splits multi-allelic variants in test and truth VCF files ([bcftools norm](https://samtools.github.io/bcftools/bcftools.html#norm))
   - `normalize`: Left aligns variants in test and truth VCF files ([bcftools norm](https://samtools.github.io/bcftools/bcftools.html#norm))
   - `deduplicate`: Deduplicates variants in test and truth VCF files ([bcftools norm](https://samtools.github.io/bcftools/bcftools.html#norm))
@@ -333,7 +349,7 @@ Example cmd:
 
 CNV benchmarking might get tricky especially since CNV callers tend to output the results in various formats including vcf, bed, cns, tab or txt. The common benchmarking method for those is to intersection of the truth and test regions.
 
-In order to perform intersection analysis, just add _--method "intersect"_ and make sure to provide _--params.regions_bed_ as input. If user provides test_regions through the samplesheet, the analysis will be the intersection of regions_bed and test_regions. The other option is to use input vcf instead of test_regions. Then, VCF file will be converted to BED to perform the analysis.
+In order to perform intersection analysis, just add _--method "intersect"_ and make sure to provide `--regions_bed` as input. If user provides test_regions through the samplesheet, the analysis will be the intersection of regions_bed and test_regions. The other option is to use input vcf instead of test_regions. Then, VCF file will be converted to BED to perform the analysis.
 
 ```csv title="samplesheet.csv"
 id,test_vcf,caller,test_regions
@@ -418,69 +434,110 @@ If the project already exists on the server, re-run with `--update-config` to up
 
 ## Running the pipeline
 
-The typical command for running the pipeline is as follows:
+### Run this checkout with local files
+
+From the repository root, create `samplesheet.csv` as described above and run:
 
 ```bash
-nextflow run nf-core/variantbenchmarking --input ./samplesheet.csv --outdir ./results -profile docker --genome GRCh37 --sample HG002 --analysis germline --variant_type small
+nextflow run . -profile local,docker -c conf/modern_happy.config \
+    --input ./samplesheet.csv \
+    --fasta ./references/reference.fa \
+    --fai ./references/reference.fa.fai \
+    --igenomes_ignore \
+    --truth_vcf ./truth/truth.vcf.gz \
+    --truth_id truth \
+    --regions_bed ./truth/benchmark.bed \
+    --analysis germline --variant_type small \
+    --method happy,rtgtools \
+    --outdir ./results
 ```
 
-This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
+Replace the example paths with your own matching local files. The method selector is `--method`, not `--tools`. The test VCFs come from the samplesheet; there is no `--sample` parameter for choosing a test sample. For multi-sample test VCFs, use the samplesheet `subsample` column.
 
-Note that the pipeline will create the following files in your working directory:
+This command runs germline small-variant benchmarking with hap.py and RTG Tools. `genome` is left unset: no genome preset is needed to use explicit FASTA and FAI paths. `--regions_bed` provides your benchmark regions; its meaning depends on `--high_conf` as described in [Truth Data](#truth-data).
+
+The Docker profile already includes `conf/modern_happy.config`. The explicit `-c` above is therefore optional for plain `local,docker`, but makes the selected hap.py container override explicit. If a site config also overrides hap.py, load the desired override after it. See [Custom Containers](#custom-containers).
+
+The pipeline creates the following files and directories:
+
+```text
+work/               # Nextflow task working directories
+results/            # Finished results (the chosen --outdir)
+.nextflow.log       # Nextflow log
+.nextflow/          # Run history and cache metadata
+```
+
+Keep the working directory and Nextflow cache if you want to reuse completed tasks with `-resume`.
+
+### Use a params file
+
+For repeatable runs, provide pipeline parameters in a YAML or JSON file with `-params-file`. The following complete local-file example is equivalent to the command above:
+
+```yaml title="local.params.yaml"
+input: "./samplesheet.csv"
+outdir: "./results"
+analysis: "germline"
+variant_type: "small"
+method: "happy,rtgtools"
+truth_id: "truth"
+truth_vcf: "./truth/truth.vcf.gz"
+regions_bed: "./truth/benchmark.bed"
+fasta: "./references/reference.fa"
+fai: "./references/reference.fa.fai"
+genome: null
+igenomes_ignore: true
+custom_config_base: null
+```
+
+Run it from the same repository root:
 
 ```bash
-work                # Directory containing the nextflow working files
-<OUTDIR>            # Finished results in specified location (defined with --outdir)
-.nextflow_log       # Log file from Nextflow
-# Other nextflow hidden files, eg. history of pipeline runs and old logs.
+nextflow run . -profile local,docker -c conf/modern_happy.config \
+    -params-file local.params.yaml
 ```
 
-If you wish to repeatedly use the same parameters for multiple runs, rather than specifying each flag in the command, you can specify these in a params file.
-
-Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <file>`.
+`genome: null` explicitly leaves the preset unset. `igenomes_ignore: true` disables iGenomes and `custom_config_base: null` disables remote institutional configuration includes; these two settings also come from the `local` profile. Relative paths in this example are resolved from the launch directory. Do not combine this params file with a bundled data/testing profile that supplies unrelated reference or input settings.
 
 > [!WARNING]
-> Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/running/run-pipelines#configuring-pipelines), other infrastructural tweaks (such as output directories), or module arguments (args).
+> Use `-params-file` for pipeline inputs and analysis parameters. Use `-c` for Nextflow configuration such as process resources, container overrides, or tool arguments, not as a replacement for the params file. The `conf/modern_happy.config` file used above is a container override.
 
-The above pipeline run specified with a params file in yaml format:
+You can also generate YAML/JSON parameter files via [nf-core/launch](https://nf-co.re/launch), but review them against the schema and local-file settings in this checkout before running them.
+
+### Optional HG002 benchmarking resources
+
+The repository distributes HG002-specific templates, including [small_all.params.yaml](../resources/hg002_benchmarking/small_all.params.yaml) and its [samplesheet](../resources/hg002_benchmarking/small_all.csv), together with [input preparation](../scripts/hg002_benchmarking/prepare_inputs.py) and [benchmark runner](../scripts/hg002_benchmarking/run_benchmark.sh) scripts. These templates are not a data bundle: configure your own FASTA/FAI, query and truth VCFs, benchmark regions and any required stratifications before using them.
+
+Keep generated parameters separate from the public templates. The runner reads `<mode>.params.yaml` from `HG002_PARAMS_DIR` (default `.local/hg002`), validates required stratifications, and manages its own per-mode work directory. Do not add another `-work-dir`. Unlike the generic local-file example above, the `small_all` and `small_pass` templates retain `genome: GRCh38` because they enable `filter_contigs`; that label does not fetch a reference while iGenomes is disabled.
+
+The runner uses the distributed [HG002 configuration](../resources/hg002_benchmarking/hg002.config), which specifies resource limits and tool arguments for those analyses, and runs with `NXF_OFFLINE=true` and Docker networking disabled. Cache its declared dependencies first and review the resource requests for your machine. It is not a drop-in first-run setup for arbitrary data.
+
+### Updating this checkout and reproducibility
+
+`nextflow run .` uses the checkout as it exists on disk; it does not pull updates from GitHub. Record the checkout commit and any local changes, the parameter and config files, input/reference versions, Nextflow version, and container versions when sharing a result. Update the checkout deliberately using your normal version-control workflow rather than assuming `nextflow pull` updates it.
+
+Reuse a params file and retain the work/cache directories to repeat or resume a run. See [`-resume`](#-resume) for the reuse requirements.
+
+> [!TIP]
+> When sharing parameters or configurations, remove machine-specific paths and institutional profiles. Provide portable templates and identify the exact input/reference resources needed to populate them.
+
+### Optional: run or update an upstream release
+
+Running the official repository remotely is a separate workflow and will **not** use the local changes in this checkout. If that is your intention, select an actual release from the [upstream releases page](https://github.com/nf-core/variantbenchmarking/releases), set `UPSTREAM_VERSION` to that release tag, and prepare an `upstream.params.yaml` file for that release:
 
 ```bash
-nextflow run nf-core/variantbenchmarking -profile docker -params-file params.yaml
+nextflow run nf-core/variantbenchmarking -r "$UPSTREAM_VERSION" \
+    -profile docker -params-file upstream.params.yaml
 ```
 
-with:
+For example, an upstream configuration may use `genome: GRCh37` if its data match that assembly and its iGenomes preset is enabled. This is an optional upstream example, not a default for this branch or a substitute for the local-file parameters above. Check the chosen release's own schema and profiles.
 
-```yaml title="params.yaml"
-input: './samplesheet.csv'
-outdir: './results/'
-genome: 'GRCh37'
-sample: 'HG002'
-analysis: 'germline'
-<...>
-```
-
-You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
-
-### Updating the pipeline
-
-When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you're running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
+Nextflow caches remotely requested pipeline code. To update that remote cache, use:
 
 ```bash
 nextflow pull nf-core/variantbenchmarking
 ```
 
-### Reproducibility
-
-It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
-
-First, go to the [nf-core/variantbenchmarking releases page](https://github.com/nf-core/variantbenchmarking/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
-
-This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
-
-To further assist in reproducibility, you can use share and reuse [parameter files](#running-the-pipeline) to repeat pipeline runs with the same settings without having to write out a command with every single parameter.
-
-> [!TIP]
-> If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
+Pin the remote run with `-r` for reproducibility; pulling the remote repository does not update this local checkout. For general upstream versioning guidance, see the [nf-core documentation](https://nf-co.re/docs/running/run-pipelines).
 
 ## Core Nextflow arguments
 
@@ -496,13 +553,17 @@ Several generic profiles are bundled with the pipeline which instruct the pipeli
 > [!IMPORTANT]
 > We highly recommend the use of Docker or Singularity containers for full pipeline reproducibility, however when this is not possible, Conda is also supported.
 
-The pipeline also dynamically loads configurations from [https://github.com/nf-core/configs](https://github.com/nf-core/configs) when it runs, making multiple config profiles for various institutional clusters available at run time. For more information and to check if your system is supported, please see the [nf-core/configs documentation](https://github.com/nf-core/configs#documentation).
+Unless disabled by `local` or `custom_config_base: null`, the pipeline dynamically loads configurations from [https://github.com/nf-core/configs](https://github.com/nf-core/configs), making multiple config profiles for various institutional clusters available at run time. For more information and to check if your system is supported, please see the [nf-core/configs documentation](https://github.com/nf-core/configs#documentation).
 
 Note that multiple profiles can be loaded, for example: `-profile test,docker` - the order of arguments is important!
 They are loaded in sequence, so later profiles can overwrite earlier profiles.
 
 If `-profile` is not specified, the pipeline will run locally and expect all software to be installed and available on the `PATH`. This is _not_ recommended, since it can lead to different results on different machines dependent on the computer environment.
 
+- `local`
+  - Use your own local reference and input files without iGenomes or remote institutional configuration includes.
+  - Sets `igenomes_ignore = true`, `igenomes_base = null` and `custom_config_base = null`; does not select a container runtime or provide test data.
+  - Combine with a runtime profile, for example `-profile local,docker`.
 - `test`
   - A profile with a complete configuration for automated testing
   - Includes links to test data so needs no other parameters
@@ -592,6 +653,12 @@ In some cases, you may wish to change the container or conda environment used by
 
 To use a different container from the default container or conda environment specified in a pipeline, please see the [updating tool versions](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#update-tool-versions) section of the nf-core website.
 
+#### hap.py Docker image
+
+The `docker` profile loads [conf/modern_happy.config](../conf/modern_happy.config), which selects `ghcr.io/yuanfengzhang/hap.py:v0.3.16-alpha` for `HAPPY_PREPY` and `HAPPY_HAPPY` and records that version as `v0.3.16-alpha`. This override does not change the other tools' images, global Docker networking, or the default Conda and other container-runtime configurations. Docker may pull the image if it is not cached.
+
+An explicit `-c conf/modern_happy.config` is not required when using the unmodified Docker profile. It can be supplied after a site config to reapply this image selection. Use the run's task scripts, trace and version records when checking which image actually executed.
+
 ### Custom Tool Arguments
 
 A pipeline might not always support every possible argument or option of a particular tool used in pipeline. Fortunately, nf-core pipelines provide some freedom to users to insert additional parameters that the pipeline does not include by default.
@@ -623,16 +690,3 @@ We recommend adding the following line to your environment to limit this (typica
 ```bash
 NXF_OPTS='-Xms1g -Xmx4g'
 ```
-
-### hap.py Docker 镜像
-
-`-profile docker` 为 `HAPPY_PREPY` 和 `HAPPY_HAPPY` 使用
-`ghcr.io/yuanfengzhang/hap.py:v0.3.16-alpha`，版本记录为 `v0.3.16-alpha`。
-其他容器运行方式和 Conda 默认配置不变。缺少镜像时允许 Docker 正常拉取。
-
-站点配置若另外指定 hap.py 镜像，可在其后添加 `-c conf/modern_happy.config`
-重新选择此发布镜像。该配置不覆盖全局 Docker 网络或其他工具镜像。
-
-测试使用独立 `-work-dir` 和 `--outdir`，保留实际 `.command.run`、trace 和
-runinfo，以确认预处理和评分任务真实执行目标镜像。已有 `run_benchmark.sh`
-提供 `-work-dir`，不要重复追加。科学验收结果以工作记录为准。
