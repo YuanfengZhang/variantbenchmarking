@@ -13,6 +13,7 @@ workflow CNV_BENCHMARK {
     fai       // reference channel [val(meta), ref.fa.fai]
 
     main:
+    sources = channel.empty()
 
     summary_reports = channel.empty()
     tagged_variants = channel.empty()
@@ -25,6 +26,14 @@ workflow CNV_BENCHMARK {
             },
             fasta,
             fai
+        )
+        sources = sources.mix(
+            channel.empty().mix(
+                TRUVARI_BENCH.out.fp_vcf.map { m, v -> tuple(m, "truvari", "query_FP", v) },
+                TRUVARI_BENCH.out.fn_vcf.map { m, v -> tuple(m, "truvari", "truth_FN", v) },
+                TRUVARI_BENCH.out.tp_comp_vcf.map { m, v -> tuple(m, "truvari", "query_TP", v) },
+                TRUVARI_BENCH.out.tp_base_vcf.map { m, v -> tuple(m, "truvari", "truth_TP", v) }
+            )
         )
         summary_reports = summary_reports.mix(TRUVARI_BENCH.out.summary
                             .map { _meta, summary -> tuple([vartype: params.variant_type] + [benchmark_tool: "truvari"], summary) }
@@ -64,11 +73,13 @@ workflow CNV_BENCHMARK {
         WITTYER_BENCHMARK(
             input_ch
         )
+        sources = sources.mix(WITTYER_BENCHMARK.out.evidence)
         summary_reports = summary_reports.mix(WITTYER_BENCHMARK.out.report)
 
     }
 
     emit:
+    evidence = sources
     tagged_variants // channel: [val(meta), vcfs]
     summary_reports // channel: [val(meta), reports]
     logs            // channel: [log.txt]

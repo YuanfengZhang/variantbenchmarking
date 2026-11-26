@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replaced SMALL_GERMLINE_BENCHMARK and SMALL_SOMATIC_BENCHMARK subworkflows with SMALL_BENCHMARK to include Aardvark alongside Hap.py, Som.py, and RTGtools vcfeval for both germline and somatic tracks [#315](https://github.com/nf-core/variantbenchmarking/issues/315).
 - `high_conf` parameter [#319](https://github.com/nf-core/variantbenchmarking/pull/319).
 - Replace local subworkflow VCF_VARIANT_FILTERING with nf-core subworkflow VCF_FILTER_SURVIVOR_BCFTOOLS [#265](https://github.com/nf-core/variantbenchmarking/issues/265).
-- Georgia as contributor [#320](<[#320](https://github.com/nf-core/variantbenchmarking/pull/320)>)
+- Georgia as contributor [#320](https://github.com/nf-core/variantbenchmarking/pull/320)
 - Template update for nf-core/tools v4.1.0 [#322](https://github.com/nf-core/variantbenchmarking/pull/322).
 - Adding nf-core HAPPY_REPORT module to generate a standalone interactive HTML report from the stratified hap.py results (`*.roc.all.csv.gz`) of all test VCFs, for germline small variant benchmarks. [#326](https://github.com/nf-core/variantbenchmarking/pull/326)
 - `happy_comparison_engine` parameter to choose the hap.py comparison engine (`default`, `xcmp`, `vcfeval`). The `scmp-somatic` and `scmp-distance` engines are not supported because of unresolved issues in hap.py ([Illumina/hap.py#181](https://github.com/Illumina/hap.py/issues/181)). The chosen engine is also passed to HAPPY_REPORT as `comparison_method`. [#327](https://github.com/nf-core/variantbenchmarking/pull/327)
@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update happy module to use both -R and -f arguments.[#319](https://github.com/nf-core/variantbenchmarking/pull/319)
 - Fixing regions_bed vs high_conf_bed confusion.[#319](https://github.com/nf-core/variantbenchmarking/pull/319)
 - targets_bed was missing in truth file liftover subworkflow [#320](https://github.com/nf-core/variantbenchmarking/pull/320)
-- happy and sompy failing silently with `--high_conf false` option [#320](<[#320](https://github.com/nf-core/variantbenchmarking/pull/320)>)
+- happy and sompy failing silently with `--high_conf false` option [#320](https://github.com/nf-core/variantbenchmarking/pull/320)
 - Replacing all static png plots with interactice html plots generated using plotly. As part of this, metrics plotting R script (plots.R) is converted to python (plot_metrics.py). Now, all the plotting modules (PLOTS_METRICS, PLOTS_SVLEN_DIST, PLOTS_UPSET) are using the same containers. Interactive html plots are emitted with MultiQC, allowing users to view results all once [#325](https://github.com/nf-core/variantbenchmarking/pull/325/changes)
 - Resolving GATK_CONCORDANCE file name conflicts, new intermediate file names are smaller and cleaner [#336](https://github.com/nf-core/variantbenchmarking/pull/336)
 - Relates and fixes to issue #332 and issue #335. Changing truth names with sample_id to enable better comparison in dowstream tools.

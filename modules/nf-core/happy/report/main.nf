@@ -24,12 +24,23 @@ process HAPPY_REPORT {
     def csv_list = csv instanceof List ? csv : [csv]
     def csv_meta_list = csv_meta instanceof List ? csv_meta : [csv_meta]
     assert csv_meta_list.size() == csv_list.size() : "HAPPY_REPORT: 'csv_meta' and 'csv' must be the same length (got ${csv_meta_list.size()} csv_meta entries, ${csv_list.size()} files)"
+    def d3_asset = file("${moduleDir}/resources/d3.v3.5.6.min.js").text
     def labelled_csv = [csv_meta_list, csv_list]
         .transpose()
         .collect { m, file -> m.comparison_method ? "${m.method}_${m.comparison_method}:${file}" : "${m.method}:${file}" }
         .join(' ')
     """
-    rep.py \\
+    # Bundle D3 v3 (BSD-licensed; profvis 0.4.0) instead of fetching from a CDN.
+    cat > d3.min.js <<'D3_ASSET'
+$d3_asset
+D3_ASSET
+    python -c '
+from pathlib import Path
+from ga4gh_happy_report import report
+
+report.CDN_ASSETS["lib/d3/d3.min.js"] = Path("d3.min.js").resolve().as_uri()
+report.main()
+' \\
         $args \\
         $labelled_csv \\
         -o ${prefix}.html

@@ -45,7 +45,7 @@ workflow CONCORDANCE_ANALYSIS {
                             def truthItem = items.find { it[0].id == tId }
 
                             if (truthItem) {
-                                def combinedMeta = [id: "truth_${tId}-query_${meta.id}"]
+                                def combinedMeta = [id: "truth_${tId}-query_${meta.id}", query_id: meta.id, truth_id: tId]
                                 explicitPairs << [
                                     combinedMeta,
                                     evalItem[1], evalItem[2],
@@ -63,7 +63,7 @@ workflow CONCORDANCE_ANALYSIS {
                 [items, items].combinations()
                     .findAll { left, right -> left[0].id < right[0].id }
                     .collect { left, right ->
-                        def combinedMeta = [id: "truth_${right[0].id}-query_${left[0].id}"]
+                        def combinedMeta = [id: "truth_${right[0].id}-query_${left[0].id}", query_id: left[0].id, truth_id: right[0].id]
                         [
                             combinedMeta,
                             left[1], left[2],
@@ -181,6 +181,8 @@ workflow CONCORDANCE_ANALYSIS {
     )
 
     emit:
+    evidence = channel.empty().mix(GATK4_CONCORDANCE.out.tpfn.map { m, v -> tuple(m, "concordance", "truth_STATUS", v) }, GATK4_CONCORDANCE.out.tpfp.map { m, v -> tuple(m, "concordance", "query_STATUS", v) })
+    contexts = ch_pairs
     summary_reports // channel: [val(meta), reports]
     tagged_variants // channel: [val(meta), vcfs]
 }

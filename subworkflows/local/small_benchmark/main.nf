@@ -20,6 +20,7 @@ workflow SMALL_BENCHMARK {
     ambiguous_beds     // reference channel [val(meta), bed]
 
     main:
+    sources = channel.empty()
 
     summary_reports    = channel.empty()
     tagged_variants    = channel.empty()
@@ -41,6 +42,15 @@ workflow SMALL_BENCHMARK {
         RTGTOOLS_VCFEVAL(
             input_vcfeval_ch,
             sdf
+        )
+
+        sources = sources.mix(
+            channel.empty().mix(
+                RTGTOOLS_VCFEVAL.out.fp_vcf.map { m, v -> tuple(m, "rtg_vcfeval", "query_FP", v) },
+                RTGTOOLS_VCFEVAL.out.fn_vcf.map { m, v -> tuple(m, "rtg_vcfeval", "truth_FN", v) },
+                RTGTOOLS_VCFEVAL.out.tp_vcf.map { m, v -> tuple(m, "rtg_vcfeval", "query_TP", v) },
+                RTGTOOLS_VCFEVAL.out.baseline_vcf.map { m, v -> tuple(m, "rtg_vcfeval", "truth_TP", v) }
+            )
         )
 
         summary_reports = summary_reports.mix(RTGTOOLS_VCFEVAL.out.summary
@@ -94,6 +104,7 @@ workflow SMALL_BENCHMARK {
             stratification_bed,
             stratification_tsv
         )
+        sources = sources.mix(AARDVARK_BENCHMARK.out.evidence)
         summary_reports = summary_reports.mix(AARDVARK_BENCHMARK.out.summary_reports)
         tagged_variants = tagged_variants.mix(AARDVARK_BENCHMARK.out.tagged_variants)
 
@@ -133,6 +144,7 @@ workflow SMALL_BENCHMARK {
                 stratification_bed,
                 stratification_tsv
             )
+            sources = sources.mix(HAPPY_BENCHMARK.out.evidence)
             summary_reports    = summary_reports.mix(HAPPY_BENCHMARK.out.summary_reports)
             tagged_variants    = tagged_variants.mix(HAPPY_BENCHMARK.out.tagged_variants)
             stratified_reports = stratified_reports.mix(HAPPY_BENCHMARK.out.stratified_reports)
@@ -146,12 +158,14 @@ workflow SMALL_BENCHMARK {
                 falsepositive_bed,
                 ambiguous_beds
             )
+            sources = sources.mix(SOMPY_BENCHMARK.out.evidence)
             summary_reports     = summary_reports.mix(SOMPY_BENCHMARK.out.summary_reports)
             tagged_variants_csv = tagged_variants_csv.mix(SOMPY_BENCHMARK.out.tagged_variants_csv)
         }
     }
 
     emit:
+    evidence = sources
     summary_reports     // channel: [val(meta), reports]
     tagged_variants     // channel: [val(meta), vcfs]
     tagged_variants_csv // channel: [val(meta), csvs]

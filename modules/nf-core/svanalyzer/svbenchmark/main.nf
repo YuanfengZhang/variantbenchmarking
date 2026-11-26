@@ -45,8 +45,20 @@ process SVANALYZER_SVBENCHMARK {
         --prefix $prefix \\
         $bed_opt
 
-    bgzip ${args2} --threads ${task.cpus} -c ${prefix}.falsenegatives.vcf > ${prefix}.falsenegatives.vcf.gz
-    bgzip ${args2} --threads ${task.cpus} -c ${prefix}.falsepositives.vcf > ${prefix}.falsepositives.vcf.gz
+    # SVanalyzer 0.36 emits headerless VCF bodies (including empty bodies).
+    # Recover the correct sample and INFO definitions from the corresponding side.
+    for pair in "${truth}:falsenegatives" "${test}:falsepositives"; do
+        input=\${pair%:*}
+        kind=\${pair##*:}
+        {
+            gzip -dc "\$input" | awk '/^#/ {print}'
+            awk '!/^#/' "${prefix}.\$kind.vcf"
+        } |
+            bgzip \\
+                ${args2} \\
+                --threads ${task.cpus} \\
+                -c > "${prefix}.\$kind.vcf.gz"
+    done
     """
 
     stub:
@@ -57,8 +69,8 @@ process SVANALYZER_SVBENCHMARK {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    echo "" | gzip > ${prefix}.falsenegatives.vcf.gz
-    echo "" | gzip > ${prefix}.falsepositives.vcf.gz
+    gzip -dc '$truth' | awk '/^#/ {print}' | bgzip -c > ${prefix}.falsenegatives.vcf.gz
+    gzip -dc '$test' | awk '/^#/ {print}' | bgzip -c > ${prefix}.falsepositives.vcf.gz
     touch ${prefix}.distances
     touch ${prefix}.log
     touch ${prefix}.report

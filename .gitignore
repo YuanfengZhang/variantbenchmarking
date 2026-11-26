@@ -15,33 +15,8 @@ results*/*
 .nf-test.log
 test/.nf-test.log
 .nf-test-*
-
 output/
-/resources/hg002_benchmarking/README.md
-/resources/hg002_benchmarking/RESULTS.md
-resources/hg002_benchmarking/derived/
-resources/hg002_benchmarking/logs/
-resources/hg002_benchmarking/tmp/
-resources/hg002_benchmarking/java_tmp/
-resources/hg002_benchmarking/image_archives/
-resources/hg002_benchmarking/small_region/
-resources/giab_stratifications/
-/resources/modern_happy/
-
-# Local conversation handoff
-/HANDOFF_HAPPY_ACTIONS.md
-
-# Private machine configuration, validation evidence, and local assets
-/.local/
-/.work/
-/.claude/
-/hap.py-migration-materials-*/
-/*.sif
-/*.sif.sha256
-/hap.py-*.tar.gz
-/hap.py-*.tar.gz.sha256
-
-# Reproducible development caches
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+/.local/

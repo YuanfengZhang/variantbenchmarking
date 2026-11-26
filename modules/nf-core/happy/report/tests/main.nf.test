@@ -78,6 +78,8 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert file(process.out.html.get(0).get(1)).name == "test.html" },
+                { assert file(process.out.html.get(0).get(1)).text.contains('version:"3.5.6"') },
+                { assert file(process.out.html.get(0).get(1)).text.contains('</html>') },
                 { assert snapshot(
                     process.out.findAll { key, val -> key.startsWith('versions') }
                 ).match() }
@@ -112,6 +114,8 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert file(process.out.html.get(0).get(1)).name == "compare.html" },
+                { assert file(process.out.html.get(0).get(1)).text.contains('version:"3.5.6"') },
+                { assert file(process.out.html.get(0).get(1)).text.contains('</html>') },
                 { assert snapshot(
                     process.out.findAll { key, val -> key.startsWith('versions') }
                 ).match() }

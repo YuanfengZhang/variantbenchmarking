@@ -276,11 +276,9 @@ fork's instructions: that selects the upstream project rather than this checkout
 `test` profile and [upstream test cases](docs/testcases.md) retain their original reference downloads;
 they are separate from the local-reference entry point.
 
-For structural variants, optional filters, local HG002 templates, and additional reference settings,
-see the [usage documentation included in this repository](docs/usage.md). Portable HG002 YAML/CSV
-templates are under [resources/hg002_benchmarking/](resources/hg002_benchmarking/); scripts are under
-[scripts/hg002_benchmarking/](scripts/hg002_benchmarking/). Local data and private parameter files are
-not distributed. The [upstream parameter documentation](https://nf-co.re/variantbenchmarking/parameters)
+For structural variants, optional filters, and additional reference settings, see the
+[usage documentation included in this repository](docs/usage.md). The
+[upstream parameter documentation](https://nf-co.re/variantbenchmarking/parameters)
 remains useful for general options, but the local-reference instructions above take precedence for this fork.
 
 ## Pipeline output

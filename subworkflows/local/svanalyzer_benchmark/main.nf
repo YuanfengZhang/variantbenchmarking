@@ -70,6 +70,13 @@ workflow SVANALYZER_BENCHMARK {
     )
 
     emit:
+    evidence = channel.empty().mix(
+        SVANALYZER_SVBENCHMARK.out.fps.map { m, v -> tuple(m, "svanalyzer", "query_FP", v) },
+        SVANALYZER_SVBENCHMARK.out.fns.map { m, v -> tuple(m, "svanalyzer", "truth_FN", v) }
+    ).mix(
+        SUBTRACT_VCF_QUERY.out.vcf.map { m, f -> tuple(m, "svanalyzer", "query_TP-derived", f) },
+        SUBTRACT_VCF_TRUTH.out.vcf.map { m, f -> tuple(m, "svanalyzer", "truth_TP-derived", f) }
+    )
     tagged_variants // channel: [val(meta), vcfs]
     report          // channel: [val(meta), reports]
 }

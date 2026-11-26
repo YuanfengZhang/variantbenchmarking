@@ -26,6 +26,7 @@ include { CNV_BENCHMARK               } from '../subworkflows/local/cnv_benchmar
 include { SV_BENCHMARK                } from '../subworkflows/local/sv_benchmark'
 include { SMALL_BENCHMARK             } from '../subworkflows/local/small_benchmark'
 include { REPORT_BENCHMARK_STATISTICS } from '../subworkflows/local/report_benchmark_statistics'
+include { TRACE_EXPORT                } from '../subworkflows/local/trace_export'
 include { COMPARE_BENCHMARK_RESULTS   } from '../subworkflows/local/compare_benchmark_results'
 include { INTERSECT_STATISTICS        } from '../subworkflows/local/intersect_statistics'
 include { CONCORDANCE_ANALYSIS        } from '../subworkflows/local/concordance_analysis'
@@ -159,6 +160,16 @@ workflow VARIANTBENCHMARKING {
     dictionary  = PREPARE_REFERENCES.out.dictionary
     sdf         = PREPARE_REFERENCES.out.sdf
 
+    // Capture laboratory inputs before subsampling, conversion, normalization or liftover.
+    trace_originals = ch_samplesheet.filter { m, v, bed -> v != null && v != [] }
+        .map { m, v, bed -> tuple(m.id.toString(), v) }
+    if (!params.ensemble_truth && params.truth_vcf) {
+        trace_originals = trace_originals.mix(
+            channel.fromPath(params.truth_vcf, checkIfExists: true)
+                .map { v -> tuple(params.truth_id.toString(), v) }
+        )
+    }
+
     // PREPROCESSES
 
     // subsample multisample vcf if necessary, filter out cases without test vcf (only regions)
@@ -250,6 +261,8 @@ workflow VARIANTBENCHMARKING {
     evals_csv_ch           = channel.empty()
     ch_stratified_reports  = channel.empty()
 
+    sources      = channel.empty()
+    pair_context = channel.empty()
     // Concordance analysis can only be performed small variants for now
     if (params.method.contains("concordance") && (params.variant_type ==~ /.*(?:small|snv|indel).*/)){
       CONCORDANCE_ANALYSIS(
@@ -261,6 +274,8 @@ workflow VARIANTBENCHMARKING {
         )
         ch_reports       = ch_reports.mix(CONCORDANCE_ANALYSIS.out.summary_reports)
         evals_ch         = evals_ch.mix(CONCORDANCE_ANALYSIS.out.tagged_variants)
+        sources = sources.mix(CONCORDANCE_ANALYSIS.out.evidence)
+        pair_context = CONCORDANCE_ANALYSIS.out.contexts
 
     }else if (params.method.contains("concordance")){
         error "[nf-core/variantbenchmarking] ERROR:Concordance analysis can only be performed small (snv and indels) variants"
@@ -283,6 +298,7 @@ workflow VARIANTBENCHMARKING {
         )
         ch_reports       = ch_reports.mix(SV_BENCHMARK.out.summary_reports)
         evals_ch         = evals_ch.mix(SV_BENCHMARK.out.tagged_variants)
+        sources = sources.mix(SV_BENCHMARK.out.evidence)
         ch_multiqc_files = ch_multiqc_files.mix(SV_BENCHMARK.out.logs.map{ _meta, log -> log })
     }
 
@@ -294,6 +310,7 @@ workflow VARIANTBENCHMARKING {
         )
         ch_reports       = ch_reports.mix(CNV_BENCHMARK.out.summary_reports)
         evals_ch         = evals_ch.mix(CNV_BENCHMARK.out.tagged_variants)
+        sources = sources.mix(CNV_BENCHMARK.out.evidence)
         ch_multiqc_files = ch_multiqc_files.mix(CNV_BENCHMARK.out.logs.map{ _meta, log -> log })
     }
 
@@ -310,10 +327,22 @@ workflow VARIANTBENCHMARKING {
         )
         ch_reports       = ch_reports.mix(SMALL_BENCHMARK.out.summary_reports)
         evals_ch         = evals_ch.mix(SMALL_BENCHMARK.out.tagged_variants)
+        sources = sources.mix(SMALL_BENCHMARK.out.evidence)
         evals_csv_ch     = evals_csv_ch.mix(SMALL_BENCHMARK.out.tagged_variants_csv)
         ch_stratified_reports = ch_stratified_reports.mix(SMALL_BENCHMARK.out.stratified_reports)
     }
 
+
+    TRACE_EXPORT(
+        sources,
+        bench.map { m, q, qi, t, ti, bed, targets -> tuple(m, q, qi, t, ti) }.mix(pair_context),
+        trace_originals,
+        fasta,
+        fai,
+        workflow.sessionId.toString(),
+        file("${params.outdir}/${params.variant_type}/trace"),
+        file("${workflow.launchDir}/.nextflow/trace-runs")
+    )
 
     // Compare tagged variants
     COMPARE_BENCHMARK_RESULTS(

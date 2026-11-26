@@ -153,6 +153,11 @@ workflow HAPPY_BENCHMARK {
     )
 
     emit:
+    evidence = HAPPY_HAPPY.out.summary_csv.join(HAPPY_HAPPY.out.vcf, failOnMismatch: true).map { m, _summary, f -> tuple(m, "happy", "BD", f) }
+        .mix(
+            HAPPY_HAPPY.out.runinfo.map { m, f -> tuple(m, 'happy', 'runinfo', f) },
+            HAPPY_HAPPY.out.tbi.map { m, f -> tuple(m, 'happy', 'index', f) }
+        )
     summary_reports    // channel: [val(meta), reports]
     stratified_reports // channel: [val(meta), [csv_meta], [roc.all.csv.gz]]
     tagged_variants    // channel: [val(meta), vcfs]

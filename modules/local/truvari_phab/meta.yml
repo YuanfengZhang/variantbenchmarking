@@ -1,0 +1,96 @@
+name: truvari_phab
+description: Harmonize paired phased haplotypes in deterministic buffered region chunks
+  without rescoring benchmark decisions.
+keywords:
+- vcf
+- harmonization
+- structural variants
+tools:
+- truvari:
+    description: Structural variant harmonization using PHAB.
+    homepage: https://github.com/ACEnglish/truvari
+    licence:
+    - MIT
+input:
+- - &id001
+    meta:
+      type: map
+      description: Comparison metadata, including id and query/truth callset identities.
+  - q:
+      type: file
+      description: Single-sample phased query VCF with sample named query.
+      pattern: '*.vcf.gz'
+  - qi:
+      type: file
+      description: Query tabix index.
+      pattern: '*.tbi'
+  - t:
+      type: file
+      description: Single-sample phased truth VCF with sample named truth.
+      pattern: '*.vcf.gz'
+  - ti:
+      type: file
+      description: Truth tabix index.
+      pattern: '*.tbi'
+  - bed:
+      type: file
+      description: Candidate regions; buffered overlapping components stay together.
+        Empty BED passes through query.
+      pattern: '*.bed'
+- - fmeta:
+      type: map
+      description: Reference metadata.
+  - fasta:
+      type: file
+      description: Reference FASTA.
+      pattern: '*.{fa,fasta,fna}'
+- - imeta:
+      type: map
+      description: Reference index metadata.
+  - fai:
+      type: file
+      description: Matching FASTA index staged alongside FASTA.
+      pattern: '*.fai'
+output:
+  normalized:
+  - *id001
+  - normalized:
+      type: file
+      description: Harmonized paired VCF requiring downstream attribution verification.
+        Empty BED retains original query.
+      pattern: harmonized.vcf.gz
+  versions_truvari:
+  - process:
+      type: string
+      description: Nextflow process name.
+  - tool:
+      type: string
+      description: Truvari tool identity.
+  - version:
+      type: string
+      description: Pinned Truvari version.
+  versions_trace_phab:
+  - process:
+      type: string
+      description: Nextflow process name.
+  - tool:
+      type: string
+      description: trace_phab wrapper identity.
+  - version:
+      type: string
+      description: reference-anchor-v1 identifies the preceding-reference anchor correction.
+topics:
+  versions:
+  - process:
+      type: string
+      description: Nextflow process name.
+  - tool:
+      type: string
+      description: Versioned tool identity.
+  - version:
+      type: string
+      description: Version of the reported tool or local patch.
+authors:
+- '@zhangyuanfeng'
+maintainers:
+- '@zhangyuanfeng'

@@ -503,14 +503,6 @@ nextflow run . -profile local,docker -c conf/modern_happy.config \
 
 You can also generate YAML/JSON parameter files via [nf-core/launch](https://nf-co.re/launch), but review them against the schema and local-file settings in this checkout before running them.
 
-### Optional HG002 benchmarking resources
-
-The repository distributes HG002-specific templates, including [small_all.params.yaml](../resources/hg002_benchmarking/small_all.params.yaml) and its [samplesheet](../resources/hg002_benchmarking/small_all.csv), together with [input preparation](../scripts/hg002_benchmarking/prepare_inputs.py) and [benchmark runner](../scripts/hg002_benchmarking/run_benchmark.sh) scripts. These templates are not a data bundle: configure your own FASTA/FAI, query and truth VCFs, benchmark regions and any required stratifications before using them.
-
-Keep generated parameters separate from the public templates. The runner reads `<mode>.params.yaml` from `HG002_PARAMS_DIR` (default `.local/hg002`), validates required stratifications, and manages its own per-mode work directory. Do not add another `-work-dir`. Unlike the generic local-file example above, the `small_all` and `small_pass` templates retain `genome: GRCh38` because they enable `filter_contigs`; that label does not fetch a reference while iGenomes is disabled.
-
-The runner uses the distributed [HG002 configuration](../resources/hg002_benchmarking/hg002.config), which specifies resource limits and tool arguments for those analyses, and runs with `NXF_OFFLINE=true` and Docker networking disabled. Cache its declared dependencies first and review the resource requests for your machine. It is not a drop-in first-run setup for arbitrary data.
-
 ### Updating this checkout and reproducibility
 
 `nextflow run .` uses the checkout as it exists on disk; it does not pull updates from GitHub. Record the checkout commit and any local changes, the parameter and config files, input/reference versions, Nextflow version, and container versions when sharing a result. Update the checkout deliberately using your normal version-control workflow rather than assuming `nextflow pull` updates it.

@@ -132,6 +132,9 @@ graph LR
         %%metro direction: RL
         %%metro entry: right | sv_cnv, snv_indel, concordance, intersection, cnv
         results_hub[ ]
+        trace_raw[Traceable VCF\nper tool]
+        trace_norm[pre.py or PHAB\nnormalized VCF]
+        trace_raw -->|output| trace_norm
         merge_res[Merge\nTP/FP/FN]
         vcf2csv[VCF to\nCSV]
         sum_stats[Summary\nStats]
@@ -145,6 +148,7 @@ graph LR
         multiqc[MultiQC\nReport]
         multiqc_out[ ]
 
+        results_hub -->|output| trace_raw
         results_hub -->|output| merge_res
         merge_res -->|output| vcf2csv
         results_hub -->|output| sum_stats

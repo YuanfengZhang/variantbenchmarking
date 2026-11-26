@@ -54,6 +54,7 @@ workflow SOMPY_BENCHMARK {
                             .mix(fn_vars)
 
     emit:
+    evidence = HAPPY_SOMPY.out.stats.join(HAPPY_SOMPY.out.features, failOnMismatch: true).map { m, _summary, f -> tuple(m, "sompy", "features", f) }
     summary_reports     // channel: [val(meta), reports]
     tagged_variants_csv // channel: [val(meta), csvs]
 }

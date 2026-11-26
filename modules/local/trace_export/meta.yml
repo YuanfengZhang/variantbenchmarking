@@ -1,0 +1,127 @@
+name: trace_export
+description: TRACE_CONTEXT prepares independent biological contexts; TRACE_EXPORT_VCF
+  exports native and verified normalized benchmark evidence using immutable shared
+  provenance/normalization indexes, bounded source/contig parallelism and BGZF concatenation without recompression.
+keywords:
+- benchmarking
+- provenance
+- vcf
+tools:
+- pysam:
+    description: VCF, BGZF, tabix and indexed FASTA access.
+    homepage: https://pysam.readthedocs.io/
+    licence:
+    - MIT
+input:
+- - tool:
+      type: string
+      description: Benchmark tool identifier.
+  - metadata:
+      type: list
+      description: 'Ordered descriptors: records (kind/name/query/truth/caller/comparison)
+        and normalized (side/name). Order must match files.'
+  - files:
+      type: file
+      description: Native benchmark evidence, independently staged for duplicate basenames.
+  - norms:
+      type: file
+      description: Normalized VCFs in descriptor order.
+      pattern: '*.vcf.gz'
+  - evaluated:
+      type: file
+      description: Evaluated callsets in group.inputs descriptor order.
+  - laboratory:
+      type: list
+      description: 'Original-callset descriptors: role, callset, name, uri.'
+  - originals:
+      type: file
+      description: Original callsets in laboratory descriptor order.
+- - fmeta:
+      type: map
+      description: Reference metadata.
+  - fasta:
+      type: file
+      description: Reference FASTA.
+      pattern: '*.{fa,fasta,fna}'
+- - imeta:
+      type: map
+      description: Reference index metadata.
+  - fai:
+      type: file
+      description: Matching FASTA index staged alongside FASTA.
+      pattern: '*.fai'
+- - run_uuid:
+      type: string
+      description: Canonical resumable Nextflow session UUID.
+- - &id001
+    meta:
+      type: map
+      description: Comparison metadata, including id and query/truth callset identities.
+  - query:
+      type: file
+      description: TRACE_CONTEXT query VCF.
+      pattern: '*.vcf.gz'
+  - qidx:
+      type: file
+      description: Query index.
+      pattern: '*.tbi'
+  - truth:
+      type: file
+      description: TRACE_CONTEXT truth VCF.
+      pattern: '*.vcf.gz'
+  - tidx:
+      type: file
+      description: Truth index.
+      pattern: '*.tbi'
+- - structural:
+      type: boolean
+      description: TRACE_CONTEXT restricts to sequence-resolved, phased or homozygous
+        variants when true.
+output:
+  vcfs:
+  - tool:
+      type: string
+      description: Benchmark tool identifier.
+  - vcfs:
+      type: file
+      description: Sorted raw and normalized BGZF VCFs.
+      pattern: '*.vcf.gz'
+  - indexes:
+      type: file
+      description: Tabix indexes for both VCFs.
+      pattern: '*.vcf.gz.tbi'
+  native_evidence:
+  - files:
+      type: file
+      description: Byte-preserving native evidence with metadata filenames and available indexes.
+  audit:
+  - audit:
+      type: file
+      description: Readable source references, integrity SHA256 and observation counts.
+      pattern: '*.audit.json'
+  inputs:
+  - *id001
+  - query:
+      type: file
+      description: Prepared query VCF.
+      pattern: query.vcf.gz
+  - qidx:
+      type: file
+      description: Query index.
+      pattern: query.vcf.gz.tbi
+  - truth:
+      type: file
+      description: Prepared truth VCF.
+      pattern: truth.vcf.gz
+  - tidx:
+      type: file
+      description: Truth index.
+      pattern: truth.vcf.gz.tbi
+  - regions:
+      type: file
+      description: Merged candidate regions, possibly empty.
+      pattern: regions.bed
+authors:
+- '@zhangyuanfeng'
+maintainers:
+- '@zhangyuanfeng'

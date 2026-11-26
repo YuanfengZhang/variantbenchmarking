@@ -49,5 +49,6 @@ workflow WITTYER_BENCHMARK {
         .set { report }
 
     emit:
+    evidence = WITTYER.out.bench_vcf.map { m, f -> tuple(m, "wittyer", "WIT", f) }
     report // channel: [val(meta), reports]
 }

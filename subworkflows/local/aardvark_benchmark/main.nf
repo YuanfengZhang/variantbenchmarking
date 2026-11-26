@@ -101,6 +101,10 @@ workflow AARDVARK_BENCHMARK {
     )
 
     emit:
+    evidence = AARDVARK_COMPARE.out.labelled_truth.map { m, f -> tuple(m, "aardvark", "truth_BD", f) }
+        .mix(
+            AARDVARK_COMPARE.out.labelled_query.map { m, f -> tuple(m, "aardvark", "query_BD", f) }
+        )
     summary_reports // channel: [val(meta), reports]
     tagged_variants // channel: [val(meta), vcfs]
 }
